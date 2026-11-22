@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Support\Storefront\NavigationCategoryProvider;
+use App\Support\UiPreview\PreviewNavigationCategoryProvider;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +14,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(NavigationCategoryProvider::class, PreviewNavigationCategoryProvider::class);
     }
 
     /**
@@ -19,6 +22,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer('components.layouts.storefront', function ($view): void {
+            $view->with(
+                'navigationCategories',
+                $this->app->make(NavigationCategoryProvider::class)->activeForNavigation(),
+            );
+        });
     }
 }
