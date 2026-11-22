@@ -64,7 +64,7 @@ Do not start Phase 1 until the team is ready; this document is the roadmap only.
 
 **Complexity:** Medium–high.
 
-**Status:** Phase 1A UI (local, uncommitted) and Phase 1B schema are done. Phase 1C is admin auth + CRUD + wiring the storefront to Eloquent.
+**Status:** Phase 1A–1C remain on `feature/storefront-admin-ui`. Phase 1D (hierarchical categories, live storefront catalog, variant selection, demo product seed) is implemented locally and uncommitted. Cart/checkout are still out of scope.
 
 **Recommended order:** migrations → models/relationships → admin auth → product form → storefront read → tests.
 

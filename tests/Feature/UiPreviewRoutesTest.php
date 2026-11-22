@@ -15,8 +15,6 @@ class UiPreviewRoutesTest extends TestCase
         return [
             'home' => ['/'],
             'shop' => ['/shop'],
-            'product' => ['/products/classic-cotton-tee'],
-            'category' => ['/categories/t-shirts'],
             'cart' => ['/cart'],
             'wishlist' => ['/wishlist'],
             'checkout' => ['/checkout'],
@@ -30,6 +28,7 @@ class UiPreviewRoutesTest extends TestCase
             'women' => ['/collections/women'],
             'men' => ['/collections/men'],
             'fall-winter' => ['/collections/fall-winter'],
+            'spring-summer' => ['/collections/spring-summer'],
             'new-arrivals' => ['/collections/new-arrivals'],
         ];
     }
@@ -43,7 +42,6 @@ class UiPreviewRoutesTest extends TestCase
             'dashboard' => ['/admin'],
             'products' => ['/admin/products'],
             'create' => ['/admin/products/create'],
-            'edit' => ['/admin/products/classic-cotton-tee/edit'],
             'categories' => ['/admin/categories'],
             'inventory' => ['/admin/inventory'],
             'orders' => ['/admin/orders'],
@@ -61,11 +59,9 @@ class UiPreviewRoutesTest extends TestCase
     }
 
     #[DataProvider('adminPages')]
-    public function test_admin_preview_pages_render_with_unsecured_notice(string $uri): void
+    public function test_guest_cannot_open_admin_pages(string $uri): void
     {
-        $this->get($uri)
-            ->assertOk()
-            ->assertSee('Admin UI preview — not secured', false);
+        $this->get($uri)->assertRedirect(route('admin.login'));
     }
 
     public function test_unknown_preview_product_is_not_found(): void
@@ -83,13 +79,13 @@ class UiPreviewRoutesTest extends TestCase
             ->assertSee('New Arrivals', false);
     }
 
-    public function test_products_dropdown_uses_active_preview_categories_only(): void
+    public function test_season_links_are_present(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('id="products-menu"', false)
-            ->assertSee('>Shirts</a>', false)
-            ->assertDontSee('Archive', false);
+            ->assertSee('Fall / Winter', false)
+            ->assertSee('Spring / Summer', false)
+            ->assertDontSee('id="products-menu"', false);
     }
 
     public function test_inactive_preview_category_is_not_found(): void

@@ -24,6 +24,8 @@ class HomepageSectionController extends Controller
 
     public function update(Request $request, HomepageSection $section): RedirectResponse
     {
+        abort_unless($request->user()?->isAdmin() === true, 403);
+
         $data = $request->validate([
             'eyebrow' => ['nullable', 'string', 'max:120'],
             'title' => ['nullable', 'string', 'max:255'],

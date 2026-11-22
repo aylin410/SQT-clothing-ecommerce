@@ -36,3 +36,10 @@
         display: none;
     }
 }
+
+@layer components {
+    [data-mega-tab][aria-selected='true'] {
+        background-color: var(--color-canvas);
+        font-weight: 600;
+    }
+}

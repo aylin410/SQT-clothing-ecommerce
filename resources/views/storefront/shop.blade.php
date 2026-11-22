@@ -1,10 +1,9 @@
 <x-layouts.storefront title="Shop">
     <div class="mx-auto max-w-6xl px-4 py-10 md:px-6">
-        <x-preview-notice class="mb-8" />
         <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
                 <h1 class="text-3xl font-medium">Shop</h1>
-                <p class="mt-2 text-sm text-muted">{{ count($products) }} sample items in this layout grid.</p>
+                <p class="mt-2 text-sm text-muted">{{ count($products) }} products.</p>
             </div>
             <form method="get" action="{{ route('shop') }}" class="flex flex-wrap gap-3">
                 <input type="hidden" name="q" value="{{ $query }}">
@@ -27,7 +26,6 @@
                 </label>
             </form>
         </div>
-        <p class="mt-3 text-xs text-muted">Filters rearrange sample presentation data only.</p>
-        <x-product-grid class="mt-10" :products="$products" empty="No sample items match this preview filter." />
+        <x-product-grid class="mt-10" :products="$products" empty="No products match this filter." />
     </div>
 </x-layouts.storefront>

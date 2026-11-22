@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
             ColorSeeder::class,
             CategorySeeder::class,
             HomepageSectionSeeder::class,
+            AdminUserSeeder::class,
+            DemoProductSeeder::class,
         ]);
     }
 }

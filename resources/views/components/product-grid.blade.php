@@ -1,6 +1,6 @@
 @props([
     'products',
-    'empty' => 'No sample items match this preview yet.',
+    'empty' => 'No products match this view yet.',
 ])
 
 <div {{ $attributes->class('grid gap-8 sm:grid-cols-2 lg:grid-cols-3') }}>

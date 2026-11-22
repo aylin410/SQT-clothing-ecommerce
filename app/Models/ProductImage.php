@@ -22,6 +22,11 @@ class ProductImage extends Model
         ];
     }
 
+    public function url(): string
+    {
+        return asset('storage/'.$this->image_path);
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

@@ -26,14 +26,17 @@ Application tests use MySQL database `sqt_clothing_ecommerce_test` (see `phpunit
 
 Use factories and `RefreshDatabase` on feature tests that touch the schema. Fake the filesystem for uploads.
 
-## Phase 1 test list (to implement later)
+## Phase 1C tests (implemented)
 
-1. Application home responds (already a Laravel example test).
-2. Unauthenticated admin route redirect.
-3. Admin can create product with variants.
-4. Duplicate size/color for one product fails.
-5. Storefront shows persisted product name and price.
-6. Inactive products are hidden from the shop.
+1. Guest admin routes redirect to `/admin/login`.
+2. Customer users receive 403 on admin pages.
+3. Admin login/logout and rejection of customer credentials.
+4. Category CRUD, unique slug, self-parent, circular parent, blocked delete with products.
+5. Product create with image + variant; validation; negative stock; duplicate SKU; variant id preserved; image delete.
+6. Inventory stock update and negative stock rejection.
+7. Live navigation shows only active Eloquent categories.
+
+Phase 1D tests: nested category listing, hierarchy in admin, mega-menu visibility, descendant product inclusion, live variant stock/price, demo seeder idempotence.
 
 ## Review process
 

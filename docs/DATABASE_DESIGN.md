@@ -8,7 +8,7 @@ Money uses `DECIMAL(10,2)`. Stock is an unsigned integer on **variants**, not on
 
 **Implemented (Phase 1B):** `categories`, `products`, `product_images`, `sizes`, `colors`, `product_variants`.
 
-**Still planned:** `users.role`, carts, wishlists, addresses, discount_codes, orders, order_items, shipments, store_settings.
+**Still planned:** carts, wishlists, addresses, discount_codes, orders, order_items, shipments, store_settings.
 
 Framework tables already exist: `users`, `password_reset_tokens`, `sessions`, `cache`, `jobs`.
 
@@ -20,7 +20,7 @@ id, name, slug (unique), description (nullable), parent_id (nullable FK → cate
 
 Indexes: `(is_active, sort_order)`, `parent_id`.
 
-Self-parenting is rejected in the Category model `saving` hook. Form Request rules will repeat that check in Phase 1C.
+Self-parenting is rejected in the Category model `saving` hook and in `StoreCategoryRequest` (`notIn` current id). Circular parents are rejected by walking `parent_id` in the Form Request.
 
 ### products
 
@@ -36,7 +36,7 @@ Indexes: category_id, is_active, gender, season, created_at.
 
 id, product_id (cascade), image_path, alt_text (nullable), sort_order, is_primary, timestamps.
 
-Upload UI is Phase 1C. Paths will point at the public disk.
+Admin uploads store files on the `public` disk under `products/{id}/`. Paths in `image_path` are relative to that disk.
 
 ### sizes
 
@@ -58,7 +58,7 @@ Unique `(product_id, size_id, color_id)`. Negative stock is rejected by MySQL un
 
 Effective price in later UI: `price_override ?? product.base_price`.
 
-## Collection queries (Phase 1C storefront)
+## Collection queries (Phase 1D storefront catalog)
 
 | Page | Intended query |
 | --- | --- |
@@ -68,11 +68,11 @@ Effective price in later UI: `price_override ?? product.base_price`.
 | New Arrivals | `Product::query()->active()->newArrivals()` |
 | Products dropdown | `Category::query()->forNavigation()` |
 
-Storefront still uses `CatalogPreview` until Phase 1C.
+Navigation and storefront listings use Eloquent. Category pages include descendant `category_id` values. `DemoProductSeeder` inserts sample products only when the slug is missing so admin edits are kept.
 
 ## Planned commerce tables (unchanged)
 
-users.role, carts, cart_items, wishlists, addresses, discount_codes, orders, order_items, shipments — see earlier design notes. Not migrated.
+`users.role` is migrated. carts, cart_items, wishlists, addresses, discount_codes, orders, order_items, shipments — not migrated.
 
 ## Relationships (catalog)
 
@@ -130,4 +130,6 @@ erDiagram
 
 **Implemented:** SizeSeeder, ColorSeeder, CategorySeeder (idempotent `updateOrCreate`). Factories for Category, Product, ProductImage, ProductVariant, Size, Color.
 
-**Not seeded:** products, admin users, customers, orders.
+**Also seeded:** `AdminUserSeeder` from `ADMIN_EMAIL` / `ADMIN_PASSWORD` env (skipped if either is empty). Products are still not seeded.
+
+**Not seeded:** products, customers, orders.

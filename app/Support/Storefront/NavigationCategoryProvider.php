@@ -11,9 +11,9 @@ namespace App\Support\Storefront;
 interface NavigationCategoryProvider
 {
     /**
-     * Active categories only, already ordered for the menu.
+     * Active categories only, depth-first for nested menus.
      *
-     * @return list<array{slug: string, name: string}>
+     * @return list<array{slug: string, name: string, depth?: int}>
      */
     public function activeForNavigation(): array;
 }

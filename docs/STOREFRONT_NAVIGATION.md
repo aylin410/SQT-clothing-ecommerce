@@ -6,25 +6,18 @@ The header **Products** menu is filled by `App\Support\Storefront\NavigationCate
 
 Blade never lists category names by hand. It loops `$navigationCategories`, injected by a view composer in `AppServiceProvider`.
 
-### Current binding (Phase 1A / 1B)
+### Current binding (Phase 1D)
 
-`PreviewNavigationCategoryProvider` still reads `CatalogPreview`. The MySQL `categories` table exists as of Phase 1B but is **not** connected to the header yet.
+`EloquentNavigationCategoryProvider` uses `CategoryHierarchy::navigationRows()`: one query, depth-first tree, active categories only, ancestors must also be active. Women and Men mega menus reuse the same tree and append `?gender=women|men` on category links. The Products menu uses the same tree without a gender filter.
 
-### Future binding (Phase 1C)
+`PreviewNavigationCategoryProvider` remains unused.
 
-1. Add `App\Support\Storefront\EloquentNavigationCategoryProvider`.
-2. Query `Category::query()->forNavigation()`.
-3. Return `[['slug' => ..., 'name' => ...], ...]`.
-4. Bind `NavigationCategoryProvider` to that class in `AppServiceProvider`.
-
-No Blade changes are required. Inactive categories (`is_active = false`, e.g. seeded Archive) stay out of the menu.
+Blade never hardcodes category names. Inactive categories stay out of the menus.
 
 Empty menus render “No categories yet.”
 
 ## Collection pages
 
-Routes: `/collections/{women|men|fall-winter|new-arrivals}`.
+Routes: `/collections/{women|men|fall-winter|spring-summer|new-arrivals}`. The header lists New Arrivals, Women, Men, Fall / Winter, and Spring / Summer. There is no Products dropdown; category trees live in the Women and Men mega menus as columns.
 
-**Now:** `CatalogPreview` membership arrays.
-
-**After Phase 1C:** `Product` scopes — `forWomen()`, `forMen()`, `forSeason(ProductSeason::FallWinter)`, `newArrivals()` (see [DATABASE_DESIGN.md](DATABASE_DESIGN.md)). Unisex items appear in both Women and Men. Products with `season = null` are year-round and omitted from seasonal pages.
+Shop, collections, category pages, home featured products, and product detail now query Eloquent. Category pages include products from descendant categories (`CategoryHierarchy::descendantAndSelfIds`, computed in memory after one category query). Unisex items appear in both Women and Men. Products with `season = null` are year-round and omitted from Fall / Winter.

@@ -23,6 +23,7 @@ final class PreviewNavigationCategoryProvider implements NavigationCategoryProvi
             fn (array $category): array => [
                 'slug' => $category['slug'],
                 'name' => $category['name'],
+                'depth' => 0,
             ],
             $categories,
         );

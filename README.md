@@ -2,7 +2,7 @@
 
 Educational clothing store for a university Software Quality and Testing (SQT) course. The application is a local Laravel MVC storefront plus an admin dashboard, backed by MySQL. Real payment and shipping providers are out of scope.
 
-**Status:** project foundation and planning. Phase 1 product-management MVP is not implemented yet.
+**Status:** Phases 1A–1D are implemented locally: admin catalog, nested categories, MySQL storefront listings, and variant selection. Cart and checkout are not implemented.
 
 ## Technology stack
 
@@ -51,7 +51,10 @@ Not used: React, Vue SPA, Next.js, Docker, Redis, microservices, live payment or
    php artisan key:generate
    php artisan storage:link
    php artisan migrate
+   php artisan db:seed
    ```
+
+   Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before seeding. Those values are the local admin login at `/admin/login`. Do not commit them.
 
 6. Run the app:
 

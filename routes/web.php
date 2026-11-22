@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\HomepageSectionController;
+use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\PreviewController as AdminPreviewController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Storefront\CategoryController;
@@ -32,16 +35,36 @@ Route::get('/faq', [ContentController::class, 'faq'])->name('faq');
 Route::get('/shipping-returns', [ContentController::class, 'shipping'])->name('shipping');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
-    Route::get('/', AdminDashboardController::class)->name('dashboard');
-    Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
-    Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
-    Route::get('/products/{slug}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
-    Route::get('/categories', [AdminPreviewController::class, 'categories'])->name('categories.index');
-    Route::get('/inventory', [AdminPreviewController::class, 'inventory'])->name('inventory');
-    Route::get('/orders', [AdminPreviewController::class, 'orders'])->name('orders');
-    Route::get('/customers', [AdminPreviewController::class, 'customers'])->name('customers');
-    Route::get('/reports', [AdminPreviewController::class, 'reports'])->name('reports');
-    Route::get('/settings', [AdminPreviewController::class, 'settings'])->name('settings');
-    Route::get('/homepage', [HomepageSectionController::class, 'index'])->name('homepage.index');
-    Route::put('/homepage/{section}', [HomepageSectionController::class, 'update'])->name('homepage.update');
+    Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
+    Route::post('/login', [AdminAuthController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
+
+    Route::middleware('admin')->group(function (): void {
+        Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
+        Route::get('/', AdminDashboardController::class)->name('dashboard');
+
+        Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+        Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
+        Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+        Route::get('/products/{product}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
+        Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
+        Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+
+        Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+        Route::get('/categories/create', [AdminCategoryController::class, 'create'])->name('categories.create');
+        Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+        Route::get('/categories/{category}/edit', [AdminCategoryController::class, 'edit'])->name('categories.edit');
+        Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+
+        Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory');
+        Route::put('/inventory', [InventoryController::class, 'update'])->name('inventory.update');
+
+        Route::get('/homepage', [HomepageSectionController::class, 'index'])->name('homepage.index');
+        Route::put('/homepage/{section}', [HomepageSectionController::class, 'update'])->name('homepage.update');
+
+        Route::get('/orders', [AdminPreviewController::class, 'orders'])->name('orders');
+        Route::get('/customers', [AdminPreviewController::class, 'customers'])->name('customers');
+        Route::get('/reports', [AdminPreviewController::class, 'reports'])->name('reports');
+        Route::get('/settings', [AdminPreviewController::class, 'settings'])->name('settings');
+    });
 });

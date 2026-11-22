@@ -37,4 +37,18 @@ class ProductVariant extends Model
     {
         return $this->belongsTo(Color::class);
     }
+
+    public function isInStock(): bool
+    {
+        return $this->is_active && $this->stock_quantity > 0;
+    }
+
+    public function effectivePrice(): float
+    {
+        if ($this->price_override !== null) {
+            return (float) $this->price_override;
+        }
+
+        return (float) $this->product->base_price;
+    }
 }

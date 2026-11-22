@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\UiPreview\CatalogPreview;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -11,8 +13,10 @@ class DashboardController extends Controller
     public function __invoke(): View
     {
         return view('admin.dashboard', [
-            'productCount' => count(CatalogPreview::products()),
-            'categoryCount' => count(CatalogPreview::categories()),
+            'productCount' => Product::query()->count(),
+            'categoryCount' => Category::query()->count(),
+            'variantCount' => ProductVariant::query()->count(),
+            'lowStock' => ProductVariant::query()->where('stock_quantity', '<', 5)->count(),
         ]);
     }
 }

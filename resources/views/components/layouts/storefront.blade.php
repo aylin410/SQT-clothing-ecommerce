@@ -31,9 +31,10 @@
                                 <a href="{{ route('collections.show', 'women') }}">Women</a>
                                 <a href="{{ route('collections.show', 'men') }}">Men</a>
                                 <a href="{{ route('collections.show', 'fall-winter') }}">Fall / Winter</a>
-                                <p class="pt-2 text-xs uppercase tracking-[0.14em] text-muted">Products</p>
+                                <a href="{{ route('collections.show', 'spring-summer') }}">Spring / Summer</a>
+                                <p class="pt-2 text-xs uppercase tracking-[0.14em] text-muted">Categories</p>
                                 @forelse ($navigationCategories as $category)
-                                    <a class="pl-2" href="{{ route('categories.show', $category['slug']) }}">{{ $category['name'] }}</a>
+                                    <a class="{{ ((int) ($category['depth'] ?? 0)) === 0 ? 'pl-2 font-medium' : 'pl-5 text-muted' }}" href="{{ route('categories.show', $category['slug']) }}">{{ $category['name'] }}</a>
                                 @empty
                                     <p class="pl-2 text-muted">No categories yet.</p>
                                 @endforelse
@@ -46,23 +47,18 @@
                     </details>
                 </div>
             </div>
-            <nav aria-label="Primary" class="mx-auto hidden max-w-[1400px] items-center justify-center gap-8 px-4 pb-3 text-[12px] font-medium uppercase tracking-[0.16em] lg:flex">
+            <nav aria-label="Primary" class="relative mx-auto hidden max-w-[1400px] items-center justify-center gap-8 px-4 pb-3 text-[12px] font-medium uppercase tracking-[0.16em] lg:flex">
                 <a class="hover:text-muted" href="{{ route('collections.show', 'new-arrivals') }}">New Arrivals</a>
-                <a class="hover:text-muted" href="{{ route('collections.show', 'women') }}">Women</a>
-                <a class="hover:text-muted" href="{{ route('collections.show', 'men') }}">Men</a>
+                <button type="button" class="text-[12px] font-medium uppercase tracking-[0.16em] hover:text-muted" aria-expanded="false" aria-haspopup="menu" aria-controls="women-menu" data-nav-dropdown-trigger>
+                    Women
+                </button>
+                <button type="button" class="text-[12px] font-medium uppercase tracking-[0.16em] hover:text-muted" aria-expanded="false" aria-haspopup="menu" aria-controls="men-menu" data-nav-dropdown-trigger>
+                    Men
+                </button>
                 <a class="hover:text-muted" href="{{ route('collections.show', 'fall-winter') }}">Fall / Winter</a>
-                <div class="relative normal-case tracking-normal" data-nav-dropdown>
-                    <button type="button" class="text-[12px] font-medium uppercase tracking-[0.16em] hover:text-muted" aria-expanded="false" aria-haspopup="menu" aria-controls="products-menu" data-nav-dropdown-trigger>
-                        Products
-                    </button>
-                    <div id="products-menu" role="menu" hidden class="absolute left-1/2 z-30 mt-3 min-w-[12rem] -translate-x-1/2 border border-line bg-paper py-2 text-left text-sm normal-case tracking-normal shadow-sm" data-nav-dropdown-panel>
-                        @forelse ($navigationCategories as $category)
-                            <a role="menuitem" class="block px-4 py-2 hover:bg-canvas" href="{{ route('categories.show', $category['slug']) }}">{{ $category['name'] }}</a>
-                        @empty
-                            <p class="px-4 py-2 text-muted">No categories yet.</p>
-                        @endforelse
-                    </div>
-                </div>
+                <a class="hover:text-muted" href="{{ route('collections.show', 'spring-summer') }}">Spring / Summer</a>
+                <x-storefront.category-menu :categories="$navigationCategories" gender="women" id="women-menu" />
+                <x-storefront.category-menu :categories="$navigationCategories" gender="men" id="men-menu" />
             </nav>
         </header>
         <main id="main">
@@ -73,7 +69,7 @@
                 <div>
                     <p class="text-sm font-semibold tracking-[0.2em]">VELORA</p>
                     <p class="mt-3 text-sm text-muted">Everyday Style, Effortlessly.</p>
-                    <p class="mt-3 text-xs text-muted">Educational SQT course storefront. Catalog data is a layout preview until Phase 1B.</p>
+                    <p class="mt-3 text-xs text-muted">Educational SQT course storefront. Catalog and navigation read from MySQL.</p>
                 </div>
                 <div>
                     <p class="text-sm font-medium">Shop</p>
@@ -82,7 +78,9 @@
                         <li><a href="{{ route('collections.show', 'men') }}">Men</a></li>
                         <li><a href="{{ route('shop') }}">All products</a></li>
                         @foreach ($navigationCategories as $category)
-                            <li><a href="{{ route('categories.show', $category['slug']) }}">{{ $category['name'] }}</a></li>
+                            @if (((int) ($category['depth'] ?? 0)) === 0)
+                                <li><a href="{{ route('categories.show', $category['slug']) }}">{{ $category['name'] }}</a></li>
+                            @endif
                         @endforeach
                     </ul>
                 </div>

@@ -1,4 +1,4 @@
-<x-layouts.admin title="Reports">
+<x-layouts.admin title="Reports" :preview="true">
     <div class="grid gap-4 md:grid-cols-2">
         <div class="border border-line bg-paper p-6">
             <h2 class="font-medium">Sales</h2>

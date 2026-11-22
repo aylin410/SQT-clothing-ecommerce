@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\Storefront\EloquentNavigationCategoryProvider;
 use App\Support\Storefront\NavigationCategoryProvider;
-use App\Support\UiPreview\PreviewNavigationCategoryProvider;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -14,7 +14,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(NavigationCategoryProvider::class, PreviewNavigationCategoryProvider::class);
+        $this->app->bind(NavigationCategoryProvider::class, EloquentNavigationCategoryProvider::class);
     }
 
     /**
