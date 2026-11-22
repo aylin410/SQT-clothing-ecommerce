@@ -27,7 +27,8 @@ Service classes are used only when a use case has non-trivial rules (for example
 | Admin controllers | `app/Http/Controllers/Admin/` | Protected catalog and operations (planned) |
 | Form Requests | `app/Http/Requests/` | Validation and authorization of input |
 | Policies | `app/Policies/` | Role checks (`admin`, `customer`) |
-| Models | `app/Models/` | Persistence and relationships |
+| Models | `app/Models/` | Persistence and relationships. Catalog: Category, Product, ProductImage, Size, Color, ProductVariant |
+| Enums | `app/Enums/` | `ProductGender`, `ProductSeason` |
 | Services | `app/Services/` | Multi-model transactions when justified |
 | Views | `resources/views/storefront`, `admin`, `components` | UI |
 | Assets | `resources/css`, `resources/js` | Tailwind, Vite |
@@ -38,13 +39,13 @@ These directories are created when the first real class is added. Empty placehol
 
 ## Authentication and authorization
 
-Laravel's built-in session authentication will be used (Phase 1 for admin, Phase 2 for customers). A `role` column on `users` distinguishes `admin` and `customer`. Admin routes use middleware (for example `role:admin`). Policies guard product and order mutations.
+Admin uses Laravel session authentication (`/admin/login`, `/admin/logout`). `users.role` is `admin` or `customer` (`UserRole`). `EnsureUserIsAdmin` (`admin` middleware) redirects guests to the admin login and returns 403 for non-admins. Login is throttled (`5` attempts per minute). Sessions regenerate on login and invalidate on logout. Passwords use the hashed cast. Customer authentication is still out of scope.
 
-Passwords are hashed. There is no email verification requirement for the course unless time remains as an optional enhancement.
+Writes use Form Requests (`authorize` requires `isAdmin()`): `StoreCategoryRequest`, `StoreProductRequest`, `UpdateInventoryRequest`. Product image and variant persistence runs inside `ProductCatalogWriter` transactions.
 
 ## Validation
 
-Every write endpoint uses a Form Request. Planned Phase 1 rules (implemented later):
+Every write endpoint uses a Form Request. Phase 1C catalog rules:
 
 - Product name: required, string, max 255
 - Slug: required, unique, alpha-dash
@@ -94,6 +95,12 @@ Reusable Blade components (planned): `layout`, `nav`, `product-card`, `button`, 
 - Security: CSRF, hashed passwords, policies, validated uploads
 - Usability: one design system, English UI, responsive layouts
 
-## What exists after initialization
+## Catalog classification (Phase 1B)
 
-Laravel skeleton (`app`, `routes`, `resources`, `database` framework migrations for `users` / cache / jobs, PHPUnit example tests). Business modules listed above are planned, not implemented.
+Women / Men / Unisex and Fall/Winter / Spring/Summer live as columns on `products`, not as extra tables. New Arrivals is `created_at` order. That keeps the Products dropdown as **admin categories only** (T-Shirts, Shirts, …) and collections as filters.
+
+## What is implemented vs planned
+
+**Implemented:** Phase 1A–1C plus Phase 1D storefront catalog from MySQL, nested category navigation, descendant category listings, and live variant/stock selection on product pages.
+
+**Still later:** cart, checkout, customer accounts, orders.

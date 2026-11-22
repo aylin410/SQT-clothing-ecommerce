@@ -1,0 +1,80 @@
+<x-layouts.storefront :title="$product->name">
+    <div class="mx-auto max-w-6xl px-4 py-10 md:px-6">
+        <div class="grid gap-12 lg:grid-cols-2">
+            <div>
+                @php
+                    $primary = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
+                @endphp
+                @if ($primary)
+                    <img data-gallery-frame src="{{ $primary->url() }}" alt="{{ $product->name }}" class="aspect-[3/4] w-full border border-line object-cover">
+                    <div class="mt-3 flex gap-2">
+                        @foreach ($product->images as $image)
+                            <button type="button" data-gallery-image="{{ $image->url() }}" class="h-16 w-16 overflow-hidden border border-line">
+                                <img src="{{ $image->url() }}" alt="{{ $image->alt_text }}" class="h-full w-full object-cover">
+                            </button>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="aspect-[3/4] border border-line bg-canvas" aria-hidden="true"></div>
+                @endif
+            </div>
+            <div>
+                <p class="text-xs uppercase tracking-[0.16em] text-muted">{{ $product->category?->name }}</p>
+                <h1 class="mt-2 text-3xl font-medium">{{ $product->name }}</h1>
+                <p class="mt-3 text-lg">${{ number_format($selectedVariant?->effectivePrice() ?? (float) $product->base_price, 2) }}</p>
+                <p class="mt-4 max-w-md text-sm leading-6 text-muted">{{ $product->description }}</p>
+
+                <form method="get" action="{{ route('products.show', $product->slug) }}" class="mt-8 space-y-6">
+                    <fieldset>
+                        <legend class="text-sm font-medium">Color</legend>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            @foreach ($colors as $color)
+                                <label class="cursor-pointer border px-3 py-2 text-sm {{ $selectedColor === $color->name ? 'border-ink' : 'border-line' }}">
+                                    <input class="sr-only" type="radio" name="color" value="{{ $color->name }}" @checked($selectedColor === $color->name) onchange="this.form.submit()">
+                                    {{ $color->name }}
+                                </label>
+                            @endforeach
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend class="text-sm font-medium">Size</legend>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            @forelse ($sizesForColor as $variant)
+                                @php $available = $variant->isInStock(); @endphp
+                                <label @class([
+                                    'border px-3 py-2 text-sm',
+                                    'cursor-pointer' => $available,
+                                    'cursor-not-allowed opacity-40' => ! $available,
+                                    'border-ink' => $selectedSize === $variant->size->name && $available,
+                                    'border-line' => $selectedSize !== $variant->size->name || ! $available,
+                                ])>
+                                    <input class="sr-only" type="radio" name="size" value="{{ $variant->size->name }}" @checked($selectedSize === $variant->size->name) @disabled(! $available) onchange="this.form.submit()">
+                                    {{ $variant->size->name }}
+                                </label>
+                            @empty
+                                <p class="text-sm text-muted">No sizes for this color.</p>
+                            @endforelse
+                        </div>
+                    </fieldset>
+                </form>
+
+                @if ($selectedVariant === null)
+                    <p class="mt-6 text-sm text-muted">This combination is not available.</p>
+                @elseif (! $selectedVariant->isInStock())
+                    <p class="mt-6 text-sm font-medium text-red-800" role="status">Out of Stock</p>
+                @else
+                    <p class="mt-6 text-sm text-muted" role="status">{{ $selectedVariant->stock_quantity }} in stock · {{ $selectedVariant->sku }}</p>
+                @endif
+
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <x-button variant="coming-soon" disabled>Add to cart — Coming Soon</x-button>
+                    <x-button variant="coming-soon" disabled>Save to wishlist — Coming Soon</x-button>
+                </div>
+            </div>
+        </div>
+        <section class="mt-16">
+            <h2 class="text-xl font-medium">More from this category</h2>
+            <x-product-grid class="mt-6 lg:grid-cols-4" :products="$related" empty="No other products in this category yet." />
+        </section>
+    </div>
+</x-layouts.storefront>
