@@ -128,8 +128,8 @@ erDiagram
 
 ## Seeders and factories
 
-**Implemented:** SizeSeeder, ColorSeeder, CategorySeeder (idempotent `updateOrCreate`). Factories for Category, Product, ProductImage, ProductVariant, Size, Color.
+**Implemented:** SizeSeeder, ColorSeeder, CategorySeeder (`updateOrCreate` on name/slug), DemoProductSeeder (inserts products/variants/stock only when the product slug is missing). Factories for Category, Product, ProductImage, ProductVariant, Size, Color.
 
-**Also seeded:** `AdminUserSeeder` from `ADMIN_EMAIL` / `ADMIN_PASSWORD` env (skipped if either is empty). Products are still not seeded.
+**Also seeded:** `AdminUserSeeder` from `ADMIN_EMAIL` / `ADMIN_PASSWORD` env (skipped if either is empty).
 
-**Not seeded:** products, customers, orders.
+**Not seeded:** customers, orders.

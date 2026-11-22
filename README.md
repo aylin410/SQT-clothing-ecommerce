@@ -1,20 +1,20 @@
 # SQT Clothing E-Commerce
 
-Educational clothing store for a university Software Quality and Testing (SQT) course. The application is a local Laravel MVC storefront plus an admin dashboard, backed by MySQL. Real payment and shipping providers are out of scope.
+Educational clothing store for a university Software Quality and Testing (SQT) course. The application is a local Laravel MVC storefront plus an admin dashboard, backed by **MySQL**. Real payment and shipping providers are out of scope.
 
-**Status:** Phases 1A–1D are implemented locally: admin catalog, nested categories, MySQL storefront listings, and variant selection. Cart and checkout are not implemented.
+**Status:** Admin catalog, nested categories, MySQL storefront listings, and variant selection are implemented. Cart and checkout are not.
 
 ## Technology stack
 
 | Layer | Choice |
 | --- | --- |
 | Backend | PHP 8.3+, Laravel 13 |
-| Frontend | Blade, Tailwind CSS 4, Vite, Alpine.js only where needed |
-| Database | MySQL 8 |
-| Tests | PHPUnit 12 (Laravel feature and unit tests) |
+| Frontend | Blade, Tailwind CSS 4, Vite |
+| Database | MySQL 8 only |
+| Tests | PHPUnit 12 |
 | Collaboration | Git and GitHub |
 
-Not used: React, Vue SPA, Next.js, Docker, Redis, microservices, live payment or shipping APIs.
+Not used: React, Vue SPA, Next.js, Docker, Redis, microservices, live payment or shipping APIs, **SQLite**.
 
 ## Requirements
 
@@ -24,9 +24,23 @@ Not used: React, Vue SPA, Next.js, Docker, Redis, microservices, live payment or
 - MySQL 8 (local server)
 - Git
 
+## Team database (mandatory)
+
+The initial catalog is **not** copied as a `.sql` dump. Every teammate rebuilds it from Git:
+
+- Schema: `php artisan migrate`
+- Shared data: `php artisan db:seed`
+
+That seeds sizes, colors, nested categories, demo products, variants, and stock. Seeders are idempotent. **Demo products are inserted only if the slug does not already exist**, so rerunning `db:seed` does not wipe products or stock you changed in admin.
+
+Full MySQL notes: [docs/TEAM_DATABASE.md](docs/TEAM_DATABASE.md).
+
+Never commit `.env`, MySQL data files, or SQL dumps. Never set `DB_CONNECTION=sqlite`.
+
 ## Local setup
 
 1. Clone the repository and enter the project directory.
+
 2. Copy environment configuration:
 
    ```bash
@@ -35,15 +49,29 @@ Not used: React, Vue SPA, Next.js, Docker, Redis, microservices, live payment or
 
    On macOS/Linux: `cp .env.example .env`
 
-3. Set `DB_PASSWORD` (and username if needed) in `.env`. MySQL on this machine rejects passwordless `root` logins.
-4. Create databases:
+3. Configure **MySQL** in `.env` (each teammate uses their own password):
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=sqt_clothing_ecommerce
+   DB_USERNAME=root
+   DB_PASSWORD=your_local_mysql_password
+   ADMIN_EMAIL=you@example.com
+   ADMIN_PASSWORD=choose-a-local-admin-password
+   ```
+
+   Leave `DB_PASSWORD` empty only if your MySQL root user has no password. Many Windows installs require a password.
+
+4. Create empty databases in MySQL:
 
    ```sql
    CREATE DATABASE sqt_clothing_ecommerce CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    CREATE DATABASE sqt_clothing_ecommerce_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
 
-5. Install PHP and Node dependencies, generate the app key, link storage, and run framework migrations:
+5. Install dependencies and initialize the catalog:
 
    ```bash
    composer install
@@ -54,9 +82,7 @@ Not used: React, Vue SPA, Next.js, Docker, Redis, microservices, live payment or
    php artisan db:seed
    ```
 
-   Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before seeding. Those values are the local admin login at `/admin/login`. Do not commit them.
-
-6. Run the app:
+6. Start the app:
 
    ```bash
    php artisan serve
@@ -68,9 +94,11 @@ Not used: React, Vue SPA, Next.js, Docker, Redis, microservices, live payment or
    npm run dev
    ```
 
-7. Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
+7. Open [http://127.0.0.1:8000](http://127.0.0.1:8000). After a successful seed you should see demo products on Home and Shop, including **Classic Cotton T-Shirt**. Detail page: [http://127.0.0.1:8000/products/classic-cotton-tee](http://127.0.0.1:8000/products/classic-cotton-tee).
 
-Do not switch `DB_CONNECTION` to SQLite. Product, customer, and order data must live in MySQL.
+8. Admin: [http://127.0.0.1:8000/admin/login](http://127.0.0.1:8000/admin/login) with the `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your `.env`. If those variables are blank, catalog seed still runs and the admin user is skipped.
+
+Do not run `migrate:fresh --seed` on a database that already contains work you want to keep.
 
 ## Tests
 
@@ -78,20 +106,22 @@ Do not switch `DB_CONNECTION` to SQLite. Product, customer, and order data must 
 php artisan test
 ```
 
-Feature tests that touch the database use MySQL database `sqt_clothing_ecommerce_test`. Set the same credentials in `.env` and, if needed, `phpunit.xml` `DB_PASSWORD`.
+Tests use MySQL database `sqt_clothing_ecommerce_test`. `phpunit.xml` does not store `DB_PASSWORD`; PHPUnit reuses the password from `.env`. If login fails (`1045`), correct the local password locally — do not commit it.
 
 ## Project documentation
 
 | File | Purpose |
 | --- | --- |
+| [docs/TEAM_DATABASE.md](docs/TEAM_DATABASE.md) | Shared MySQL setup for the team |
 | [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) | Scope, features, limitations |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, conventions, quality decisions |
-| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Planned schema and ER diagram |
+| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Schema and ER notes |
 | [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) | Phased roadmap |
 | [docs/DEMO_PLAN.md](docs/DEMO_PLAN.md) | First classroom demo (26 November 2026) |
 | [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | Git, PRs, reviews |
 | [docs/QUALITY_ASSURANCE.md](docs/QUALITY_ASSURANCE.md) | Testing and review standards |
 | [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md) | AI-assistance log template |
+| [docs/STOREFRONT_NAVIGATION.md](docs/STOREFRONT_NAVIGATION.md) | Header menus and collections |
 
 ## Development workflow
 
@@ -104,6 +134,6 @@ See [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md). Short version:
 
 ## Scope reminder
 
-In scope: local storefront, admin dashboard, MySQL persistence, simulated checkout, automated tests, quality documentation.
+In scope: local storefront, admin dashboard, MySQL persistence, simulated checkout later, automated tests, quality documentation.
 
 Out of scope: production hosting, Stripe/PayPal, carrier APIs, microservices, hardcoded catalogs as the source of truth.

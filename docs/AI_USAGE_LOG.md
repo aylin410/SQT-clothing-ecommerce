@@ -91,3 +91,20 @@ Record each substantial AI-assisted design or coding session. Do not invent revi
 **Risks / follow-up:** Cart remains Coming Soon. Product photos still optional.
 
 ---
+
+### 2026-11-22 — Team MySQL catalog sharing
+
+**Date:** 2026-11-22  
+**Tool / model:** Cursor agent (Grok 4.6)  
+**People present:** Aylin  
+**Phase:** 1 catalog  
+
+**Task asked:** Document and test a shared MySQL catalog so teammates can run migrate + db:seed. Do not commit dumps or `.env`. Do not commit/push until review.
+
+**What the AI produced:** README and `docs/TEAM_DATABASE.md` setup, `.gitignore` SQL dumps, `SeededCatalogTest` for demo products/variants/storefront visibility and rerun safety.
+
+**Quality check:** `php artisan test` for the new catalog tests (see session). No commit/push in this task.
+
+**Risks / follow-up:** Each teammate must set a local `DB_PASSWORD`. Admin credentials stay in `.env` only.
+
+---

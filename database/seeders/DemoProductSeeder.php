@@ -10,6 +10,10 @@ use App\Models\Product;
 use App\Models\Size;
 use Illuminate\Database\Seeder;
 
+/**
+ * Shared demo catalog for every teammate. Safe to rerun: existing slugs are skipped
+ * so admin or storefront edits (name, stock, variants) are not overwritten.
+ */
 class DemoProductSeeder extends Seeder
 {
     public function run(): void

@@ -6,7 +6,7 @@ One GitHub repository for the whole team. `main` is the stable branch. Day-to-da
 
 This local folder was initialized from a Laravel installer inside a directory that **did not contain a `.git` folder** (it looked like a source zip named `SQT-clothing-ecommerce-main`). Before collaboration, clone `aylin410/SQT-clothing-ecommerce` (or add `origin` to this tree) so GitHub history is shared.
 
-Never commit `.env`, `vendor/`, `node_modules/`, or uploaded product images.
+Never commit `.env`, `vendor/`, `node_modules/`, uploaded product images, MySQL dumps, or SQLite files. Share the catalog through migrations and seeders only (`php artisan migrate` then `php artisan db:seed`). See [TEAM_DATABASE.md](TEAM_DATABASE.md).
 
 ## Branch naming
 

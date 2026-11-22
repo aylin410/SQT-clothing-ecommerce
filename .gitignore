@@ -23,6 +23,11 @@
 /vendor
 /database/database.sqlite
 /database/database.sqlite-journal
+*.sql
+*.sql.gz
+*.dump
+/storage/app/private/*
+!/storage/app/private/.gitignore
 _ide_helper.php
 Homestead.json
 Homestead.yaml
