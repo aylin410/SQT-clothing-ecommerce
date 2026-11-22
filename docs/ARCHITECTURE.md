@@ -27,7 +27,8 @@ Service classes are used only when a use case has non-trivial rules (for example
 | Admin controllers | `app/Http/Controllers/Admin/` | Protected catalog and operations (planned) |
 | Form Requests | `app/Http/Requests/` | Validation and authorization of input |
 | Policies | `app/Policies/` | Role checks (`admin`, `customer`) |
-| Models | `app/Models/` | Persistence and relationships |
+| Models | `app/Models/` | Persistence and relationships. Catalog: Category, Product, ProductImage, Size, Color, ProductVariant |
+| Enums | `app/Enums/` | `ProductGender`, `ProductSeason` |
 | Services | `app/Services/` | Multi-model transactions when justified |
 | Views | `resources/views/storefront`, `admin`, `components` | UI |
 | Assets | `resources/css`, `resources/js` | Tailwind, Vite |
@@ -94,6 +95,12 @@ Reusable Blade components (planned): `layout`, `nav`, `product-card`, `button`, 
 - Security: CSRF, hashed passwords, policies, validated uploads
 - Usability: one design system, English UI, responsive layouts
 
-## What exists after initialization
+## Catalog classification (Phase 1B)
 
-Laravel skeleton (`app`, `routes`, `resources`, `database` framework migrations for `users` / cache / jobs, PHPUnit example tests). Business modules listed above are planned, not implemented.
+Women / Men / Unisex and Fall/Winter / Spring/Summer live as columns on `products`, not as extra tables. New Arrivals is `created_at` order. That keeps the Products dropdown as **admin categories only** (T-Shirts, Shirts, …) and collections as filters.
+
+## What is implemented vs planned
+
+**Implemented:** Phase 1A storefront/admin UI (preview data), Phase 1B MySQL catalog schema, models, factories, reference seeders, catalog tests.
+
+**Planned (Phase 1C):** admin auth, category/product CRUD, image upload, bind `NavigationCategoryProvider` to Eloquent, replace `CatalogPreview` on the storefront.

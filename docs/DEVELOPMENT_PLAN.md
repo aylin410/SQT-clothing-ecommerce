@@ -24,7 +24,7 @@ Do not start Phase 1 until the team is ready; this document is the roadmap only.
 
 **Complexity:** Low.
 
-**Status:** Completed in the initialization pass except MySQL login (blocked on credentials).
+**Status:** Completed. MySQL is configured locally.
 
 ---
 
@@ -63,6 +63,8 @@ Do not start Phase 1 until the team is ready; this document is the roadmap only.
 **Testing:** Feature tests listed above; Form Request tests; image upload test with `Storage::fake`.
 
 **Complexity:** Medium–high.
+
+**Status:** Phase 1A UI (local, uncommitted) and Phase 1B schema are done. Phase 1C is admin auth + CRUD + wiring the storefront to Eloquent.
 
 **Recommended order:** migrations → models/relationships → admin auth → product form → storefront read → tests.
 

@@ -1,137 +1,133 @@
 # Database design
 
-Target: MySQL 8, `utf8mb4`, Eloquent, migrations in Phase 1+. Framework migrations already exist for `users`, `password_reset_tokens`, `sessions`, `cache`, and `jobs`. Catalog and commerce tables are **planned**, not migrated yet.
+Target: MySQL 8, `utf8mb4`, Eloquent.
 
-Money uses `DECIMAL(10,2)`. Stock uses unsigned integers on **variants**, not on products.
+Money uses `DECIMAL(10,2)`. Stock is an unsigned integer on **variants**, not on products.
 
-## Entity list
+## Status
 
-| Table | Purpose |
+**Implemented (Phase 1B):** `categories`, `products`, `product_images`, `sizes`, `colors`, `product_variants`.
+
+**Still planned:** `users.role`, carts, wishlists, addresses, discount_codes, orders, order_items, shipments, store_settings.
+
+Framework tables already exist: `users`, `password_reset_tokens`, `sessions`, `cache`, `jobs`.
+
+## Implemented tables
+
+### categories
+
+id, name, slug (unique), description (nullable), parent_id (nullable FK → categories, `nullOnDelete`), is_active, sort_order, timestamps.
+
+Indexes: `(is_active, sort_order)`, `parent_id`.
+
+Self-parenting is rejected in the Category model `saving` hook. Form Request rules will repeat that check in Phase 1C.
+
+### products
+
+id, category_id (FK restrict), name, slug (unique), description, base_price `DECIMAL(10,2)`, gender (`women` | `men` | `unisex`), season (`fall_winter` | `spring_summer` | null), is_active, timestamps.
+
+Gender and season are string columns backed by PHP enums (`ProductGender`, `ProductSeason`). No extra lookup tables — collections are query filters, not categories.
+
+**New Arrivals** uses `created_at` (`Product::scopeNewArrivals()`), not a category row.
+
+Indexes: category_id, is_active, gender, season, created_at.
+
+### product_images
+
+id, product_id (cascade), image_path, alt_text (nullable), sort_order, is_primary, timestamps.
+
+Upload UI is Phase 1C. Paths will point at the public disk.
+
+### sizes
+
+id, name (unique), sort_order, is_active, timestamps.
+
+Seeded: XS–XXL.
+
+### colors
+
+id, name (unique), hex_code (nullable, `#RRGGBB`), is_active, timestamps.
+
+Seeded: Black, White, Navy, Stone, Camel, Sage, Ivory, Charcoal.
+
+### product_variants
+
+id, product_id (cascade), size_id (restrict), color_id (restrict), sku (unique), stock_quantity (unsigned int, default 0), price_override (nullable decimal), is_active, timestamps.
+
+Unique `(product_id, size_id, color_id)`. Negative stock is rejected by MySQL unsigned type.
+
+Effective price in later UI: `price_override ?? product.base_price`.
+
+## Collection queries (Phase 1C storefront)
+
+| Page | Intended query |
 | --- | --- |
-| users | Customers and administrators (`role`) |
-| categories | Product grouping |
-| products | Catalog items |
-| product_images | Image paths on disk |
-| sizes | Lookup (S, M, L, …) |
-| colors | Lookup (name + hex optional) |
-| product_variants | Size × color × stock per product |
-| carts | One active cart per customer (and optional session guest later) |
-| cart_items | Variant lines in a cart |
-| wishlists | Customer–variant or customer–product favorites |
-| addresses | Customer shipping addresses |
-| discount_codes | Promo codes |
-| orders | Checkout result |
-| order_items | Line snapshots |
-| shipments | Simulated delivery status |
-| store_settings | Optional key/value for store name, contact (Phase 4) |
+| Women | `Product::query()->active()->forWomen()` |
+| Men | `Product::query()->active()->forMen()` |
+| Fall / Winter | `Product::query()->active()->forSeason(ProductSeason::FallWinter)` |
+| New Arrivals | `Product::query()->active()->newArrivals()` |
+| Products dropdown | `Category::query()->forNavigation()` |
 
-Guest carts (session-only) may be added in Phase 2 if time allows; the first cart design assumes authenticated customers.
+Storefront still uses `CatalogPreview` until Phase 1C.
 
-## Planned columns (summary)
+## Planned commerce tables (unchanged)
 
-**users** (extend Laravel default in Phase 1)
+users.role, carts, cart_items, wishlists, addresses, discount_codes, orders, order_items, shipments — see earlier design notes. Not migrated.
 
-- Existing: id, name, email unique, password, timestamps
-- Add: `role` enum/string (`customer`, `admin`), indexed
+## Relationships (catalog)
 
-**categories:** id, name, slug unique, is_active, timestamps  
-**products:** id, category_id FK, name, slug unique, description, price decimal(10,2), is_active, timestamps  
-**product_images:** id, product_id FK cascade, path, sort_order, timestamps  
-**sizes:** id, code unique, name, sort_order  
-**colors:** id, name unique, hex_code nullable  
-**product_variants:** id, product_id FK cascade, size_id FK restrict, color_id FK restrict, sku unique nullable, stock unsigned int, is_active, unique(product_id, size_id, color_id)  
-**carts:** id, user_id FK unique, timestamps  
-**cart_items:** id, cart_id FK cascade, product_variant_id FK restrict, quantity unsigned, unique(cart_id, product_variant_id)  
-**wishlists:** id, user_id FK, product_id FK (or variant_id; prefer product_id for clothing “favorite this item”), unique(user_id, product_id)  
-**addresses:** id, user_id FK cascade, label, line1, line2, city, region, postal_code, country, is_default, timestamps  
-**discount_codes:** id, code unique, type (percent/fixed), value decimal, min_order nullable, starts_at, ends_at, max_uses nullable, uses_count, is_active  
-**orders:** id, user_id FK restrict, address snapshot fields or address_id set null, discount_code_id nullable, subtotal, discount_total, shipping_total, grand_total, status, payment_status (simulated), timestamps  
-**order_items:** id, order_id FK cascade, product_variant_id nullable set null, product_name, variant_label, unit_price, quantity, line_total  
-**shipments:** id, order_id FK unique, status (pending, processing, shipped, delivered, cancelled), carrier_note nullable, timestamps  
-
-## Relationships
-
-- User 1—n Address, Order, Wishlist; 1—1 Cart
+- Category 1—n Category (children)
 - Category 1—n Product
-- Product 1—n ProductImage, ProductVariant
-- Size 1—n ProductVariant; Color 1—n ProductVariant
-- Cart 1—n CartItem → ProductVariant
-- Order 1—n OrderItem; Order 1—1 Shipment
-- DiscountCode 1—n Order (nullable)
+- Product 1—n ProductImage
+- Product 1—n ProductVariant
+- Size 1—n ProductVariant
+- Color 1—n ProductVariant
 
 ## Deletion behavior
 
-- Do not hard-delete products that appear on orders. Prefer `is_active = false`.
-- Restrict deleting sizes/colors still referenced by variants.
-- Cascade images and variants when a never-ordered product is removed in admin, or deactivate instead.
-- Order rows are retained; variant FK on order_items is nullable so catalog cleanup cannot destroy history.
+- Prefer deactivating products over hard delete once orders exist.
+- Restrict deleting sizes/colors still used by variants.
+- Cascade images and variants when a product row is deleted.
+- Restrict deleting a category that still has products.
 
-## Indexes
-
-- Unique slugs, emails, discount codes, variant SKU
-- Composite unique on variant (product, size, color)
-- Foreign keys as indexes
-- `products.is_active`, `orders.status`, `orders.user_id` for listing
-
-## ER diagram
+## ER diagram (catalog)
 
 ```mermaid
 erDiagram
-    users ||--o{ addresses : has
-    users ||--o| carts : has
-    users ||--o{ wishlists : has
-    users ||--o{ orders : places
+    categories ||--o{ categories : parent
     categories ||--o{ products : contains
     products ||--o{ product_images : has
     products ||--o{ product_variants : has
-    products ||--o{ wishlists : favorited
     sizes ||--o{ product_variants : used
     colors ||--o{ product_variants : used
-    carts ||--o{ cart_items : contains
-    product_variants ||--o{ cart_items : in
-    discount_codes ||--o{ orders : applied
-    orders ||--o{ order_items : contains
-    orders ||--o| shipments : has
-    product_variants ||--o{ order_items : snapshotted
 
-    users {
+    categories {
         bigint id PK
         string name
-        string email UK
-        string role
-        string password
+        string slug UK
+        bigint parent_id FK
+        boolean is_active
     }
     products {
         bigint id PK
         bigint category_id FK
-        string name
         string slug UK
-        decimal price
-        boolean is_active
+        decimal base_price
+        string gender
+        string season
     }
     product_variants {
         bigint id PK
         bigint product_id FK
         bigint size_id FK
         bigint color_id FK
-        uint stock
-    }
-    orders {
-        bigint id PK
-        bigint user_id FK
-        decimal grand_total
-        string status
-        string payment_status
+        string sku UK
+        uint stock_quantity
     }
 ```
 
-## Seeders and factories (planned, not created)
+## Seeders and factories
 
-- `SizeSeeder`, `ColorSeeder` for standard clothing options
-- `AdminUserSeeder` for demo login
-- Factories for Product, Variant, User, Order for tests
-- Demo catalog seeder in Phase 5
+**Implemented:** SizeSeeder, ColorSeeder, CategorySeeder (idempotent `updateOrCreate`). Factories for Category, Product, ProductImage, ProductVariant, Size, Color.
 
-## Validation mapping
-
-See [ARCHITECTURE.md](ARCHITECTURE.md). Database constraints are the last line of defense; Form Requests run first.
+**Not seeded:** products, admin users, customers, orders.
