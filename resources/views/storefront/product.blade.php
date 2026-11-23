@@ -1,5 +1,5 @@
 <x-layouts.storefront :title="$product->name">
-    <div class="mx-auto max-w-6xl px-4 py-10 md:px-6">
+    <div class="mx-auto max-w-6xl px-4 pt-10 pb-28 md:px-6 md:pb-10">
         <div class="grid gap-12 lg:grid-cols-2">
             <div>
                 @php
@@ -65,11 +65,21 @@
                 @else
                     <p class="mt-6 text-sm text-muted" role="status">{{ $selectedVariant->stock_quantity }} in stock · {{ $selectedVariant->sku }}</p>
                 @endif
-
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <div class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:border-0 md:bg-transparent md:p-0">
+                        <x-button variant="coming-soon" class="w-full md:w-auto" disabled>
+                            Add to cart — Coming Soon
+                        </x-button>
+                    </div>
+                        <x-button variant="coming-soon" disabled>Save to wishlist — Coming Soon</x-button>
+                </div>
+                {{--
                 <div class="mt-8 flex flex-wrap gap-3">
                     <x-button variant="coming-soon" disabled>Add to cart — Coming Soon</x-button>
                     <x-button variant="coming-soon" disabled>Save to wishlist — Coming Soon</x-button>
                 </div>
+                --}}
+                
             </div>
         </div>
         <section class="mt-16">

@@ -11,15 +11,15 @@
     <body class="min-h-screen bg-paper text-ink">
         <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">Skip to content</a>
         <header class="border-b border-line bg-paper">
-            <div class="mx-auto grid max-w-[1400px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 md:px-8">
-                <form action="{{ route('shop') }}" method="get" class="hidden max-w-xs md:block" role="search">
+            <div class="mx-auto grid max-w-[1400px] grid-cols-[auto_1fr] md:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 md:px-8">
+                <form action="{{ route('shop') }}" method="get" class="col-span-full row-start-2 w-full md:col-span-1 md:col-start-1 md:row-start-1 md:max-w-xs" role="search">
                     <label for="header-search" class="sr-only">Search</label>
-                    <input id="header-search" name="q" type="search" placeholder="Search for shirts, trousers..." class="w-full border border-line bg-paper px-3 py-2 text-sm" value="{{ request('q') }}">
+                    <input id="header-search" name="q" type="search" placeholder="Search" class="w-full border border-line bg-paper px-3 py-2 text-sm" value="{{ request('q') }}">
                 </form>
-                <div class="col-start-2 justify-self-center">
-                    <x-storefront.logo />
+                <div class="justify-self-start md:col-start-2 md:justify-self-center">
+                    <x-storefront.logo class="h-auto w-40 object-contain sm:w-36 md:h-20 md:w-auto md:max-w-[280px]" />
                 </div>
-                <div class="col-start-3 flex items-center justify-end gap-4 text-sm">
+                <div class="col-start-2 flex items-center justify-end gap-2 md:col-start-3 md:gap-4">
                     <a href="{{ route('login') }}" class="hover:text-muted" aria-label="Account">Account</a>
                     <a href="{{ route('wishlist') }}" class="hover:text-muted" aria-label="Wishlist">Wishlist</a>
                     <a href="{{ route('cart') }}" class="hover:text-muted" aria-label="Cart">Cart</a>
@@ -38,10 +38,12 @@
                                 @empty
                                     <p class="pl-2 text-muted">No categories yet.</p>
                                 @endforelse
+                                {{--
                                 <form action="{{ route('shop') }}" method="get" class="pt-2 md:hidden">
                                     <label for="mobile-search" class="sr-only">Search</label>
                                     <input id="mobile-search" name="q" type="search" placeholder="Search" class="w-full border border-line px-3 py-2 text-sm">
                                 </form>
+                                --}}
                             </div>
                         </nav>
                     </details>
