@@ -31,7 +31,7 @@ The initial catalog is **not** copied as a `.sql` dump. Every teammate rebuilds 
 - Schema: `php artisan migrate`
 - Shared data: `php artisan db:seed`
 
-That seeds sizes, colors, nested categories, demo products, variants, and stock. Seeders are idempotent. **Demo products are inserted only if the slug does not already exist**, so rerunning `db:seed` does not wipe products or stock you changed in admin.
+That seeds sizes, colors, nested categories, demo products, variants, stock, and **shared Git-tracked photos**. Seeders are idempotent. **Demo products are inserted only if the slug does not already exist**, so rerunning `db:seed` does not wipe products or stock you changed in admin. Homepage copy that you edited in admin is left unchanged. Demo image paths are filled only when a section or product has no photo, or still points at the original hashed storage files from the first demo upload.
 
 Full MySQL notes: [docs/TEAM_DATABASE.md](docs/TEAM_DATABASE.md).
 
@@ -82,6 +82,10 @@ Never commit `.env`, MySQL data files, or SQL dumps. Never set `DB_CONNECTION=sq
    php artisan db:seed
    ```
 
+   Shared demo photos live in Git under `public/images/homepage` and `public/images/products`. They appear after `db:seed` without importing a SQL dump.
+
+   `php artisan storage:link` is still required so **new photos uploaded in admin** (`storage/app/public`) are visible. It is not required for the seeded demo images.
+
 6. Start the app:
 
    ```bash
@@ -94,7 +98,7 @@ Never commit `.env`, MySQL data files, or SQL dumps. Never set `DB_CONNECTION=sq
    npm run dev
    ```
 
-7. Open [http://127.0.0.1:8000](http://127.0.0.1:8000). After a successful seed you should see demo products on Home and Shop, including **Classic Cotton T-Shirt**. Detail page: [http://127.0.0.1:8000/products/classic-cotton-tee](http://127.0.0.1:8000/products/classic-cotton-tee).
+7. Open [http://127.0.0.1:8000](http://127.0.0.1:8000). After a successful seed you should see the shared homepage photos and demo products on Home and Shop, including **Classic Cotton T-Shirt**. Detail page: [http://127.0.0.1:8000/products/classic-cotton-tee](http://127.0.0.1:8000/products/classic-cotton-tee).
 
 8. Admin: [http://127.0.0.1:8000/admin/login](http://127.0.0.1:8000/admin/login) with the `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your `.env`. If those variables are blank, catalog seed still runs and the admin user is skipped.
 

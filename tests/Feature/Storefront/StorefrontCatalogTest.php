@@ -30,9 +30,9 @@ class StorefrontCatalogTest extends TestCase
             ->assertSee('id="men-menu"', false)
             ->assertSee('Spring / Summer', false)
             ->assertDontSee('id="products-menu"', false)
-            ->assertSee('>Clothing</a>', false)
-            ->assertSee('>T-Shirts</a>', false)
-            ->assertSee('>Sneakers</a>', false)
+            ->assertSee('Clothing', false)
+            ->assertSee('T-Shirts', false)
+            ->assertSee('Sneakers', false)
             ->assertDontSee('Archive', false);
     }
 

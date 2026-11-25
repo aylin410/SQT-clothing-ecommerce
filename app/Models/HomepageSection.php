@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\Media\SharedMedia;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['key', 'placement', 'eyebrow', 'title', 'description', 'image_path', 'image_path_tablet', 'image_path_mobile', 'link_url', 'link_label', 'sort_order', 'is_active'])]
 class HomepageSection extends Model
@@ -47,7 +47,7 @@ class HomepageSection extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($path);
+        return SharedMedia::url($path);
     }
 
     /**
@@ -63,6 +63,6 @@ class HomepageSection extends Model
             default => $this->image_path,
         };
 
-        return $path ? Storage::disk('public')->url($path) : null;
+        return SharedMedia::url($path);
     }
 }

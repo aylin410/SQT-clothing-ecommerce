@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Media\SharedMedia;
 use Database\Factories\ProductImageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +25,7 @@ class ProductImage extends Model
 
     public function url(): string
     {
-        return asset('storage/'.$this->image_path);
+        return SharedMedia::url($this->image_path) ?? '';
     }
 
     public function product(): BelongsTo

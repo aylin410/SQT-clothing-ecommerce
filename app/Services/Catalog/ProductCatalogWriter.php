@@ -3,11 +3,10 @@
 namespace App\Services\Catalog;
 
 use App\Models\Product;
-use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Support\Media\SharedMedia;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductCatalogWriter
@@ -35,7 +34,7 @@ class ProductCatalogWriter
     {
         DB::transaction(function () use ($product): void {
             foreach ($product->images as $image) {
-                Storage::disk('public')->delete($image->image_path);
+                SharedMedia::deleteStoredFile($image->image_path);
             }
 
             $product->delete();
@@ -51,7 +50,7 @@ class ProductCatalogWriter
         if ($removeImageIds !== []) {
             $images = $product->images()->whereIn('id', $removeImageIds)->get();
             foreach ($images as $image) {
-                Storage::disk('public')->delete($image->image_path);
+                SharedMedia::deleteStoredFile($image->image_path);
                 $image->delete();
             }
         }

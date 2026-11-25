@@ -12,6 +12,8 @@ Every teammate must be able to recreate the **same initial catalog** on their ow
 | Categories and subcategories | `database/seeders/CategorySeeder.php` |
 | Demo products, variants, stock | `database/seeders/DemoProductSeeder.php` |
 | Homepage copy | `database/seeders/HomepageSectionSeeder.php` |
+| Shared homepage photos | `public/images/homepage/` |
+| Shared demo product photos | `public/images/products/` |
 | Admin user | `AdminUserSeeder` using `ADMIN_EMAIL` / `ADMIN_PASSWORD` from **local** `.env` |
 
 ## What is never committed
@@ -21,6 +23,9 @@ Every teammate must be able to recreate the **same initial catalog** on their ow
 - `.sql` / `.dump` files
 - Passwords, app keys, or personal admin credentials
 - SQLite files
+- Files under `storage/app/public` (admin uploads on your machine)
+
+Shared demo photos in `public/images/` **are** committed so every clone sees the same homepage and product pictures. New admin uploads stay in `storage/app/public` and are not committed.
 
 ## Fresh machine
 
@@ -57,7 +62,7 @@ Every teammate must be able to recreate the **same initial catalog** on their ow
    php artisan db:seed
    ```
 
-4. Confirm the storefront: open `/` and `/shop`. You should see seeded products such as **Classic Cotton T-Shirt**. Product detail: `/products/classic-cotton-tee`.
+4. Confirm the storefront: open `/` and `/shop`. You should see seeded products such as **Classic Cotton T-Shirt** and the shared homepage photographs. Product detail: `/products/classic-cotton-tee`.
 
 5. Admin login is `/admin/login` with the `ADMIN_*` values you set. If those env vars are empty, the admin user is skipped (catalog still seeds).
 
