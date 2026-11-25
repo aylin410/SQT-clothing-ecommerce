@@ -11,45 +11,30 @@
     <body class="min-h-screen bg-paper text-ink">
         <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">Skip to content</a>
         <header class="border-b border-line bg-paper">
-            <div class="mx-auto grid max-w-[1400px] grid-cols-[auto_1fr] md:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 md:px-8">
-                <form action="{{ route('shop') }}" method="get" class="col-span-full row-start-2 w-full md:col-span-1 md:col-start-1 md:row-start-1 md:max-w-xs" role="search">
+            <div class="mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 px-4 py-3 md:grid-cols-[1fr_auto_1fr] md:gap-x-4 md:px-8">
+                <form action="{{ route('shop') }}" method="get" class="col-span-full row-start-2 min-w-0 w-full md:col-span-1 md:col-start-1 md:row-start-1 md:max-w-xs" role="search">
                     <label for="header-search" class="sr-only">Search</label>
-                    <input id="header-search" name="q" type="search" placeholder="Search" class="w-full border border-line bg-paper px-3 py-2 text-sm" value="{{ request('q') }}">
+                    <input id="header-search" name="q" type="search" placeholder="Search" class="w-full min-w-0 border border-line bg-paper px-3 py-2 text-sm" value="{{ request('q') }}">
                 </form>
-                <div class="justify-self-start md:col-start-2 md:justify-self-center">
-                    <x-storefront.logo class="h-auto w-40 object-contain sm:w-36 md:h-20 md:w-auto md:max-w-[280px]" />
+                <div class="min-w-0 justify-self-start md:col-start-2 md:justify-self-center">
+                    <x-storefront.logo class="h-auto w-28 max-w-full object-contain sm:w-36 md:h-20 md:w-auto md:max-w-[280px]" />
                 </div>
-                <div class="col-start-2 flex items-center justify-end gap-2 md:col-start-3 md:gap-4">
-                    <a href="{{ route('login') }}" class="hover:text-muted" aria-label="Account">Account</a>
-                    <a href="{{ route('wishlist') }}" class="hover:text-muted" aria-label="Wishlist">Wishlist</a>
-                    <a href="{{ route('cart') }}" class="hover:text-muted" aria-label="Cart">Cart</a>
+                <div class="col-start-2 flex shrink-0 items-center justify-end gap-0.5 sm:gap-1 md:col-start-3 md:gap-1">
+                    <x-storefront.icon-link href="{{ route('login') }}" label="Account" icon="account" />
+                    <x-storefront.icon-link href="{{ route('wishlist') }}" label="Wishlist" icon="wishlist" />
+                    <x-storefront.icon-link href="{{ route('cart') }}" label="Cart" icon="cart" />
                     <details class="relative lg:hidden">
-                        <summary class="cursor-pointer list-none font-medium">Menu</summary>
-                        <nav class="absolute right-0 z-30 mt-3 w-64 border border-line bg-paper p-4 shadow-sm" aria-label="Mobile">
-                            <div class="flex flex-col gap-3 text-sm">
-                                <a href="{{ route('collections.show', 'new-arrivals') }}">New Arrivals</a>
-                                <a href="{{ route('collections.show', 'women') }}">Women</a>
-                                <a href="{{ route('collections.show', 'men') }}">Men</a>
-                                <a href="{{ route('collections.show', 'fall-winter') }}">Fall / Winter</a>
-                                <a href="{{ route('collections.show', 'spring-summer') }}">Spring / Summer</a>
-                                <p class="pt-2 text-xs uppercase tracking-[0.14em] text-muted">Categories</p>
-                                @forelse ($navigationCategories as $category)
-                                    <a class="{{ ((int) ($category['depth'] ?? 0)) === 0 ? 'pl-2 font-medium' : 'pl-5 text-muted' }}" href="{{ route('categories.show', $category['slug']) }}">{{ $category['name'] }}</a>
-                                @empty
-                                    <p class="pl-2 text-muted">No categories yet.</p>
-                                @endforelse
-                                {{--
-                                <form action="{{ route('shop') }}" method="get" class="pt-2 md:hidden">
-                                    <label for="mobile-search" class="sr-only">Search</label>
-                                    <input id="mobile-search" name="q" type="search" placeholder="Search" class="w-full border border-line px-3 py-2 text-sm">
-                                </form>
-                                --}}
-                            </div>
-                        </nav>
+                        <summary class="relative z-50 inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center bg-paper text-ink hover:text-muted" aria-label="Open menu">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                            </svg>
+                            <span class="sr-only">Menu</span>
+                        </summary>
+                        <x-storefront.mobile-nav :categories="$navigationCategories" />
                     </details>
                 </div>
             </div>
-            <nav aria-label="Primary" class="relative mx-auto hidden max-w-[1400px] items-center justify-center gap-8 px-4 pb-3 text-[12px] font-medium uppercase tracking-[0.16em] lg:flex">
+            <nav aria-label="Primary" class="relative mx-auto hidden max-w-[1400px] flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 pb-3 text-[12px] font-medium uppercase tracking-[0.16em] lg:flex">
                 <a class="hover:text-muted" href="{{ route('collections.show', 'new-arrivals') }}">New Arrivals</a>
                 <button type="button" class="text-[12px] font-medium uppercase tracking-[0.16em] hover:text-muted" aria-expanded="false" aria-haspopup="menu" aria-controls="women-menu" data-nav-dropdown-trigger>
                     Women
