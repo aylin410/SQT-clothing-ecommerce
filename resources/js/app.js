@@ -52,7 +52,51 @@ document.addEventListener('click', (event) => {
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
         closeDropdowns();
+        document.querySelectorAll('details:has([data-mobile-nav])').forEach((details) => {
+            details.removeAttribute('open');
+        });
     }
+});
+
+document.addEventListener('click', (event) => {
+    const nav = event.target.closest('[data-mobile-nav]');
+    if (! (nav instanceof HTMLElement)) {
+        return;
+    }
+
+    event.stopPropagation();
+
+    const open = event.target.closest('[data-mobile-panel-open]');
+    const back = event.target.closest('[data-mobile-panel-back]');
+
+    if (open instanceof HTMLElement) {
+        event.preventDefault();
+        const target = open.dataset.mobilePanelOpen;
+        nav.querySelectorAll('[data-mobile-panel]').forEach((panel) => {
+            panel.hidden = panel.dataset.mobilePanel !== target;
+        });
+        return;
+    }
+
+    if (back instanceof HTMLElement) {
+        event.preventDefault();
+        const target = back.dataset.mobilePanelBack;
+        nav.querySelectorAll('[data-mobile-panel]').forEach((panel) => {
+            panel.hidden = panel.dataset.mobilePanel !== target;
+        });
+    }
+});
+
+document.querySelectorAll('details:has([data-mobile-nav])').forEach((details) => {
+    details.addEventListener('toggle', () => {
+        if (details.open) {
+            return;
+        }
+        const nav = details.querySelector('[data-mobile-nav]');
+        nav?.querySelectorAll('[data-mobile-panel]').forEach((panel) => {
+            panel.hidden = panel.dataset.mobilePanel !== 'root';
+        });
+    });
 });
 
 const activateMegaTab = (tab) => {

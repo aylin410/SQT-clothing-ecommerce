@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-6xl px-4 py-10 md:px-6">
         <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-                <h1 class="text-3xl font-medium">Shop</h1>
+                <h1 class="text-2xl font-medium sm:text-3xl">Shop</h1>
                 <p class="mt-2 text-sm text-muted">{{ count($products) }} products.</p>
             </div>
             <form method="get" action="{{ route('shop') }}" class="flex flex-wrap gap-3">

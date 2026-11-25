@@ -37,13 +37,13 @@
                 </nav>
             </aside>
             <div>
-                <header class="flex items-center justify-between border-b border-line bg-paper px-4 py-4 md:px-8">
-                    <div>
+                <header class="flex flex-col gap-3 border-b border-line bg-paper px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
+                    <div class="min-w-0">
                         <p class="text-xs uppercase tracking-[0.16em] text-muted">Catalog administration</p>
                         <h1 class="text-lg font-medium">{{ $title }}</h1>
                     </div>
-                    <div class="flex items-center gap-4 text-sm">
-                        <span class="text-muted">{{ auth()->user()?->email }}</span>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                        <span class="max-w-full truncate text-muted">{{ auth()->user()?->email }}</span>
                         <form method="POST" action="{{ route('admin.logout') }}">
                             @csrf
                             <button type="submit" class="underline-offset-4 hover:underline">Sign out</button>
