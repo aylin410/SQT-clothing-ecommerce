@@ -1,5 +1,5 @@
 <x-layouts.storefront :title="$product->name">
-    <div class="mx-auto max-w-6xl px-4 py-10 md:px-6">
+    <div class="mx-auto max-w-6xl px-4 pt-10 pb-28 md:px-6 md:pb-10">
         <div class="grid gap-12 lg:grid-cols-2">
             <div>
                 @php
@@ -7,9 +7,9 @@
                 @endphp
                 @if ($primary)
                     <img data-gallery-frame src="{{ $primary->url() }}" alt="{{ $product->name }}" class="aspect-[3/4] w-full border border-line object-cover">
-                    <div class="mt-3 flex gap-2">
+                    <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
                         @foreach ($product->images as $image)
-                            <button type="button" data-gallery-image="{{ $image->url() }}" class="h-16 w-16 overflow-hidden border border-line">
+                            <button type="button" data-gallery-image="{{ $image->url() }}" class="h-16 w-16 shrink-0 overflow-hidden border border-line">
                                 <img src="{{ $image->url() }}" alt="{{ $image->alt_text }}" class="h-full w-full object-cover">
                             </button>
                         @endforeach
@@ -20,7 +20,7 @@
             </div>
             <div>
                 <p class="text-xs uppercase tracking-[0.16em] text-muted">{{ $product->category?->name }}</p>
-                <h1 class="mt-2 text-3xl font-medium">{{ $product->name }}</h1>
+                <h1 class="mt-2 text-2xl font-medium sm:text-3xl">{{ $product->name }}</h1>
                 <p class="mt-3 text-lg">${{ number_format($selectedVariant?->effectivePrice() ?? (float) $product->base_price, 2) }}</p>
                 <p class="mt-4 max-w-md text-sm leading-6 text-muted">{{ $product->description }}</p>
 
@@ -61,12 +61,12 @@
                 @if ($selectedVariant === null)
                     <p class="mt-6 text-sm text-muted">This combination is not available.</p>
                     <div class="mt-8 flex flex-wrap gap-3">
-                        <x-button variant="coming-soon" disabled>Save to wishlist — Coming Soon</x-button>
+                        <x-button variant="coming-soon" class="w-full sm:w-auto" disabled>Save to wishlist — Coming Soon</x-button>
                     </div>
                 @elseif (! $selectedVariant->isInStock())
                     <p class="mt-6 text-sm font-medium text-red-800" role="status">Out of Stock</p>
                     <div class="mt-8 flex flex-wrap gap-3">
-                        <x-button variant="coming-soon" disabled>Save to wishlist — Coming Soon</x-button>
+                        <x-button variant="coming-soon" class="w-full sm:w-auto" disabled>Save to wishlist — Coming Soon</x-button>
                     </div>
                 @else
                     <p class="mt-6 text-sm text-muted" role="status">{{ $selectedVariant->stock_quantity }} in stock · {{ $selectedVariant->sku }}</p>
@@ -90,9 +90,9 @@
                         @error('quantity')
                             <p class="text-sm text-red-800" role="alert">{{ $message }}</p>
                         @enderror
-                        <div class="flex flex-wrap gap-3">
-                            <x-button type="submit">Add to cart</x-button>
-                            <x-button variant="coming-soon" disabled>Save to wishlist — Coming Soon</x-button>
+                        <div class="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t border-line bg-paper px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:static sm:flex-row sm:flex-wrap sm:border-0 sm:bg-transparent sm:p-0">
+                            <x-button type="submit" class="w-full sm:w-auto">Add to cart</x-button>
+                            <x-button variant="coming-soon" class="w-full sm:w-auto" disabled>Save to wishlist — Coming Soon</x-button>
                         </div>
                     </form>
                 @endif
