@@ -65,7 +65,8 @@ class StorefrontCatalogTest extends TestCase
             ->assertOk()
             ->assertSee('Classic Cotton T-Shirt')
             ->assertSee('VEL-TS-BLA-XS', false)
-            ->assertSee('Add to cart — Coming Soon');
+            ->assertSee('Add to cart')
+            ->assertDontSee('Add to cart — Coming Soon');
 
         $this->get('/products/merino-crew-sweater?color=Camel&size=XL')
             ->assertOk()

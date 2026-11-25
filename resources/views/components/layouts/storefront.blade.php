@@ -22,7 +22,10 @@
                 <div class="col-start-3 flex items-center justify-end gap-4 text-sm">
                     <a href="{{ route('login') }}" class="hover:text-muted" aria-label="Account">Account</a>
                     <a href="{{ route('wishlist') }}" class="hover:text-muted" aria-label="Wishlist">Wishlist</a>
-                    <a href="{{ route('cart') }}" class="hover:text-muted" aria-label="Cart">Cart</a>
+                    <a href="{{ route('cart') }}" class="hover:text-muted" aria-label="Cart, {{ $cartItemCount }} {{ $cartItemCount === 1 ? 'item' : 'items' }}">
+                        Cart
+                        <span data-cart-count="{{ $cartItemCount }}" class="ml-1 tabular-nums text-muted">{{ $cartItemCount }}</span>
+                    </a>
                     <details class="relative lg:hidden">
                         <summary class="cursor-pointer list-none font-medium">Menu</summary>
                         <nav class="absolute right-0 z-30 mt-3 w-64 border border-line bg-paper p-4 shadow-sm" aria-label="Mobile">
@@ -62,6 +65,16 @@
             </nav>
         </header>
         <main id="main">
+            @if (session('status') || session('error'))
+                <div class="mx-auto max-w-[1400px] space-y-3 px-4 pt-4 md:px-8">
+                    @if (session('status'))
+                        <p class="border border-line bg-canvas px-4 py-3 text-sm" role="status">{{ session('status') }}</p>
+                    @endif
+                    @if (session('error'))
+                        <p class="border border-line bg-canvas px-4 py-3 text-sm text-red-800" role="alert">{{ session('error') }}</p>
+                    @endif
+                </div>
+            @endif
             {{ $slot }}
         </main>
         <footer class="mt-20 border-t border-line">

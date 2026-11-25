@@ -7,11 +7,6 @@ use Illuminate\View\View;
 
 class PlaceholderController extends Controller
 {
-    public function cart(): View
-    {
-        return view('storefront.placeholders.cart');
-    }
-
     public function wishlist(): View
     {
         return view('storefront.placeholders.wishlist');

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\HomepageSectionController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\PreviewController as AdminPreviewController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CategoryController;
 use App\Http\Controllers\Storefront\CollectionController;
 use App\Http\Controllers\Storefront\ContentController;
@@ -22,7 +23,11 @@ Route::get('/collections/{slug}', [CollectionController::class, 'show'])->name('
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/categories/{slug}', [CategoryController::class, 'show'])->name('categories.show');
 
-Route::get('/cart', [PlaceholderController::class, 'cart'])->name('cart');
+Route::get('/cart', [CartController::class, 'index'])->name('cart');
+Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
+Route::patch('/cart/items/{variant}', [CartController::class, 'update'])->name('cart.items.update');
+Route::delete('/cart/items/{variant}', [CartController::class, 'destroy'])->name('cart.items.destroy');
+
 Route::get('/wishlist', [PlaceholderController::class, 'wishlist'])->name('wishlist');
 Route::get('/checkout', [PlaceholderController::class, 'checkout'])->name('checkout');
 Route::get('/login', [PlaceholderController::class, 'login'])->name('login');

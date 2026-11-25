@@ -60,16 +60,42 @@
 
                 @if ($selectedVariant === null)
                     <p class="mt-6 text-sm text-muted">This combination is not available.</p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <x-button variant="coming-soon" disabled>Save to wishlist — Coming Soon</x-button>
+                    </div>
                 @elseif (! $selectedVariant->isInStock())
                     <p class="mt-6 text-sm font-medium text-red-800" role="status">Out of Stock</p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <x-button variant="coming-soon" disabled>Save to wishlist — Coming Soon</x-button>
+                    </div>
                 @else
                     <p class="mt-6 text-sm text-muted" role="status">{{ $selectedVariant->stock_quantity }} in stock · {{ $selectedVariant->sku }}</p>
+                    <form method="POST" action="{{ route('cart.items.store') }}" class="mt-8 space-y-4">
+                        @csrf
+                        <input type="hidden" name="product_variant_id" value="{{ $selectedVariant->id }}">
+                        <label class="block text-sm font-medium">
+                            Quantity
+                            <input
+                                type="number"
+                                name="quantity"
+                                value="{{ old('quantity', 1) }}"
+                                min="1"
+                                max="{{ $selectedVariant->stock_quantity }}"
+                                class="mt-2 block w-24 border border-line bg-paper px-3 py-2 text-sm"
+                            >
+                        </label>
+                        @error('product_variant_id')
+                            <p class="text-sm text-red-800" role="alert">{{ $message }}</p>
+                        @enderror
+                        @error('quantity')
+                            <p class="text-sm text-red-800" role="alert">{{ $message }}</p>
+                        @enderror
+                        <div class="flex flex-wrap gap-3">
+                            <x-button type="submit">Add to cart</x-button>
+                            <x-button variant="coming-soon" disabled>Save to wishlist — Coming Soon</x-button>
+                        </div>
+                    </form>
                 @endif
-
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <x-button variant="coming-soon" disabled>Add to cart — Coming Soon</x-button>
-                    <x-button variant="coming-soon" disabled>Save to wishlist — Coming Soon</x-button>
-                </div>
             </div>
         </div>
         <section class="mt-16">
