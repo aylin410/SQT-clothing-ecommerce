@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\Storefront\AuthController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -30,9 +30,17 @@ Route::delete('/cart/items/{variant}', [CartController::class, 'destroy'])->name
 
 Route::get('/wishlist', [PlaceholderController::class, 'wishlist'])->name('wishlist');
 Route::get('/checkout', [PlaceholderController::class, 'checkout'])->name('checkout');
-Route::get('/login', [PlaceholderController::class, 'login'])->name('login');
-Route::get('/register', [PlaceholderController::class, 'register'])->name('register');
-Route::get('/account', [PlaceholderController::class, 'profile'])->name('account.profile');
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.store');
+
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
+
+Route::get('/account', [PlaceholderController::class, 'profile'])->middleware('customer')->name('account.profile');
+Route::put('/account', [AuthController::class, 'updateProfile'])->middleware('customer')->name('account.profile.update');
+Route::put('/account/password', [AuthController::class, 'updatePassword'])->middleware('customer')->name('account.password.update');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::get('/about', [ContentController::class, 'about'])->name('about');
 Route::get('/contact', [ContentController::class, 'contact'])->name('contact');

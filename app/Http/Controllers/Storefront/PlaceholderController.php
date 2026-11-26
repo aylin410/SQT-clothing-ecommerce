@@ -28,7 +28,9 @@ class PlaceholderController extends Controller
     }
 
     public function profile(): View
-    {
-        return view('storefront.placeholders.profile');
-    }
+{
+    return view('storefront.placeholders.profile', [
+        'user' => auth()->user(),
+    ]);
+}
 }

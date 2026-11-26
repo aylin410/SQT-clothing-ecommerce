@@ -20,7 +20,18 @@
                     <x-storefront.logo class="h-auto w-28 max-w-full object-contain sm:w-36 md:h-20 md:w-auto md:max-w-[280px]" />
                 </div>
                 <div class="col-start-2 flex shrink-0 items-center justify-end gap-0.5 sm:gap-1 md:col-start-3 md:gap-1">
-                    <x-storefront.icon-link href="{{ route('login') }}" label="Account" icon="account" />
+                    @if (Auth::check() && Auth::user()->role === \App\Enums\UserRole::Customer)
+    <x-storefront.icon-link href="{{ route('account.profile') }}" label="My Account" icon="account" />
+
+    <form method="POST" action="{{ route('logout') }}" class="inline">
+        @csrf
+        <button type="submit" class="px-2 py-2 text-xs hover:text-muted">
+            Logout
+        </button>
+    </form>
+@elseif (! Auth::check())
+    <x-storefront.icon-link href="{{ route('login') }}" label="Login" icon="account" />
+@endif
                     <x-storefront.icon-link href="{{ route('wishlist') }}" label="Wishlist" icon="wishlist" />
                     <div class="relative inline-flex items-center">
                         <x-storefront.icon-link href="{{ route('cart') }}" label="Cart, {{ $cartItemCount }} {{ $cartItemCount === 1 ? 'item' : 'items' }}" icon="cart" />
