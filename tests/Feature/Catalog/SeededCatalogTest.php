@@ -11,6 +11,7 @@ use Database\Seeders\CategorySeeder;
 use Database\Seeders\ColorSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoProductSeeder;
+use Database\Seeders\HomepageSectionSeeder;
 use Database\Seeders\SizeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -43,21 +44,31 @@ class SeededCatalogTest extends TestCase
 
     public function test_seeded_products_are_visible_on_the_storefront(): void
     {
-        $this->seed([SizeSeeder::class, ColorSeeder::class, CategorySeeder::class, DemoProductSeeder::class]);
+        $this->seed([
+            SizeSeeder::class,
+            ColorSeeder::class,
+            CategorySeeder::class,
+            HomepageSectionSeeder::class,
+            DemoProductSeeder::class,
+        ]);
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Wool-Blend Overcoat')
-            ->assertSee('Relaxed Oxford Shirt');
+            ->assertSee('Relaxed Oxford Shirt')
+            ->assertSee('images/homepage/hero-desktop.png', false)
+            ->assertSee('images/products/relaxed-oxford-shirt.png', false);
 
         $this->get('/shop')
             ->assertOk()
             ->assertSee('Relaxed Oxford Shirt')
-            ->assertSee('Wide-Leg Trouser');
+            ->assertSee('Wide-Leg Trouser')
+            ->assertSee('Wool-Blend Overcoat')
+            ->assertSee('images/products/wool-blend-overcoat.png', false);
 
         $this->get('/products/classic-cotton-tee')
             ->assertOk()
             ->assertSee('Classic Cotton T-Shirt')
+            ->assertSee('images/products/classic-cotton-tee.png', false)
             ->assertSee('Black')
             ->assertSee('White')
             ->assertSee('M');

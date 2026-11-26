@@ -8,7 +8,9 @@ use App\Models\Category;
 use App\Models\Color;
 use App\Models\Product;
 use App\Models\Size;
+use App\Support\Media\DemoAssetMap;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 
 /**
  * Shared demo catalog for every teammate. Safe to rerun: existing slugs are skipped
@@ -89,12 +91,14 @@ class DemoProductSeeder extends Seeder
 
     /**
      * @param  array<string, mixed>  $definition
-     * @param  \Illuminate\Support\Collection<string, Size>  $sizes
-     * @param  \Illuminate\Support\Collection<string, Color>  $colors
+     * @param  Collection<string, Size>  $sizes
+     * @param  Collection<string, Color>  $colors
      */
     private function seedIfMissing(string $slug, array $definition, $sizes, $colors): void
     {
         if (Product::query()->where('slug', $slug)->exists()) {
+            $this->syncDemoImage($slug);
+
             return;
         }
 
@@ -129,6 +133,37 @@ class DemoProductSeeder extends Seeder
                     'is_active' => true,
                 ]);
             }
+        }
+
+        $this->syncDemoImage($slug);
+    }
+
+    private function syncDemoImage(string $slug): void
+    {
+        $path = DemoAssetMap::products()[$slug] ?? null;
+        if ($path === null) {
+            return;
+        }
+
+        $product = Product::query()->where('slug', $slug)->first();
+        if ($product === null) {
+            return;
+        }
+
+        $existing = $product->images()->orderByDesc('is_primary')->orderBy('sort_order')->first();
+        if ($existing === null) {
+            $product->images()->create([
+                'image_path' => $path,
+                'alt_text' => $product->name,
+                'sort_order' => 1,
+                'is_primary' => true,
+            ]);
+
+            return;
+        }
+
+        if (DemoAssetMap::canReplace($existing->image_path, $path)) {
+            $existing->update(['image_path' => $path]);
         }
     }
 }

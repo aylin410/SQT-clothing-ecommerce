@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateHomepageSectionRequest;
 use App\Models\HomepageSection;
+use App\Support\Storefront\HomepageImageSpec;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
@@ -19,29 +20,29 @@ class HomepageSectionController extends Controller
 
         return view('admin.homepage.index', [
             'sections' => $sections,
+            'imageSpecs' => [
+                'hero' => HomepageImageSpec::for('hero'),
+                'tiles' => HomepageImageSpec::for('tiles'),
+                'editorial' => HomepageImageSpec::for('editorial'),
+            ],
         ]);
     }
 
-    public function update(Request $request, HomepageSection $section): RedirectResponse
+    public function update(UpdateHomepageSectionRequest $request, HomepageSection $section): RedirectResponse
     {
-        abort_unless($request->user()?->isAdmin() === true, 403);
+        $data = $request->safe()->except(['image_desktop', 'image_tablet', 'image_mobile']);
 
-        $data = $request->validate([
-            'eyebrow' => ['nullable', 'string', 'max:120'],
-            'title' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'link_url' => ['nullable', 'string', 'max:255'],
-            'link_label' => ['nullable', 'string', 'max:80'],
-            'is_active' => ['nullable', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-        ]);
-
-        if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('homepage', 'public');
+        foreach ([
+            'image_desktop' => 'image_path',
+            'image_tablet' => 'image_path_tablet',
+            'image_mobile' => 'image_path_mobile',
+        ] as $upload => $column) {
+            if ($request->hasFile($upload)) {
+                $data[$column] = $request->file($upload)->store('homepage', 'public');
+            }
         }
 
         $data['is_active'] = $request->boolean('is_active');
-        unset($data['image']);
 
         $section->update($data);
 

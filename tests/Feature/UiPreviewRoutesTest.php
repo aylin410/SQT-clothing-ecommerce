@@ -20,7 +20,6 @@ class UiPreviewRoutesTest extends TestCase
             'checkout' => ['/checkout'],
             'login' => ['/login'],
             'register' => ['/register'],
-            'profile' => ['/account'],
             'about' => ['/about'],
             'contact' => ['/contact'],
             'faq' => ['/faq'],
@@ -62,6 +61,11 @@ class UiPreviewRoutesTest extends TestCase
     public function test_guest_cannot_open_admin_pages(string $uri): void
     {
         $this->get($uri)->assertRedirect(route('admin.login'));
+    }
+
+    public function test_guest_is_redirected_from_account_profile_to_login(): void
+    {
+        $this->get('/account')->assertRedirect(route('login'));
     }
 
     public function test_unknown_preview_product_is_not_found(): void
