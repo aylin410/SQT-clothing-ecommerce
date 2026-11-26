@@ -4,17 +4,17 @@
     @endphp
 
     <section class="bg-canvas">
-        <a href="{{ $hero?->link_url ?: route('shop') }}" class="relative block min-h-[420px] md:min-h-[560px]">
-            @if ($hero?->imageUrl())
-                <img src="{{ $hero->imageUrl() }}" alt="{{ $hero->title }}" class="absolute inset-0 h-full w-full object-cover">
+        <a href="{{ $hero?->link_url ?: route('shop') }}" class="relative block min-h-[320px] sm:min-h-[420px] md:min-h-[560px]">
+            @if ($hero?->hasImage())
+                <x-storefront.responsive-image :section="$hero" :alt="$hero->title" />
             @else
                 <div class="absolute inset-0 bg-[#eceae6]"></div>
             @endif
-            <div class="relative mx-auto flex min-h-[420px] max-w-[1400px] flex-col justify-end px-6 py-16 text-ink md:min-h-[560px] md:px-12">
+            <div class="relative mx-auto flex min-h-[320px] max-w-[1400px] flex-col justify-end px-4 py-10 text-ink sm:min-h-[420px] sm:px-6 sm:py-16 md:min-h-[560px] md:px-12">
                 @if ($hero?->eyebrow)
                     <p class="text-xs uppercase tracking-[0.22em]">{{ $hero->eyebrow }}</p>
                 @endif
-                <h1 class="mt-3 max-w-xl text-4xl font-medium tracking-tight md:text-6xl">{{ $hero->title ?? 'Everyday Style, Effortlessly.' }}</h1>
+                <h1 class="mt-3 max-w-xl text-3xl font-medium tracking-tight sm:text-4xl md:text-6xl">{{ $hero->title ?? 'Everyday Style, Effortlessly.' }}</h1>
                 @if ($hero?->description)
                     <p class="mt-4 max-w-lg text-sm md:text-base">{{ $hero->description }}</p>
                 @endif
@@ -25,9 +25,9 @@
 
     <section class="mx-auto grid max-w-[1400px] gap-3 px-3 py-3 md:grid-cols-3">
         @forelse ($tiles as $tile)
-            <a href="{{ $tile->link_url ?: route('shop') }}" class="group relative block min-h-[360px] overflow-hidden bg-[#ddd9d4]">
-                @if ($tile->imageUrl())
-                    <img src="{{ $tile->imageUrl() }}" alt="{{ $tile->title }}" class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]">
+            <a href="{{ $tile->link_url ?: route('shop') }}" class="group relative block min-h-[280px] overflow-hidden bg-[#ddd9d4] sm:min-h-[360px]">
+                @if ($tile->hasImage())
+                    <x-storefront.responsive-image :section="$tile" :alt="$tile->title" class="transition-transform duration-300 group-hover:scale-[1.02]" />
                 @else
                     <div class="absolute inset-0" style="background-color: {{ $swatches[$loop->index % count($swatches)] }}"></div>
                 @endif
@@ -46,15 +46,15 @@
 
     <section class="mx-auto grid max-w-[1400px] gap-3 px-3 md:grid-cols-2">
         @foreach ($editorials as $block)
-            <a href="{{ $block->link_url ?: route('shop') }}" class="relative block min-h-[420px] overflow-hidden bg-[#cfc8c0]">
-                @if ($block->imageUrl())
-                    <img src="{{ $block->imageUrl() }}" alt="{{ $block->title }}" class="absolute inset-0 h-full w-full object-cover">
+            <a href="{{ $block->link_url ?: route('shop') }}" class="relative block min-h-[320px] overflow-hidden bg-[#cfc8c0] sm:min-h-[420px]">
+                @if ($block->hasImage())
+                    <x-storefront.responsive-image :section="$block" :alt="$block->title" />
                 @endif
-                <div class="absolute inset-x-0 bottom-0 p-8 text-ink {{ $block->imageUrl() ? 'bg-white/85' : '' }}">
+                <div class="absolute inset-x-0 bottom-0 p-5 text-ink sm:p-8 {{ $block->hasImage() ? 'bg-white/85' : '' }}">
                     @if ($block->eyebrow)
                         <p class="text-xs uppercase tracking-[0.18em] text-muted">{{ $block->eyebrow }}</p>
                     @endif
-                    <h2 class="mt-2 text-3xl font-medium">{{ $block->title }}</h2>
+                    <h2 class="mt-2 text-2xl font-medium sm:text-3xl">{{ $block->title }}</h2>
                     @if ($block->description)
                         <p class="mt-2 max-w-md text-sm text-muted">{{ $block->description }}</p>
                     @endif

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\HomepageSection;
+use App\Support\Media\DemoAssetMap;
 use Illuminate\Database\Seeder;
 
 class HomepageSectionSeeder extends Seeder
@@ -83,10 +84,36 @@ class HomepageSectionSeeder extends Seeder
         ];
 
         foreach ($sections as $section) {
-            HomepageSection::query()->updateOrCreate(
+            $images = DemoAssetMap::homepage()[$section['key']] ?? [];
+            HomepageSection::query()->firstOrCreate(
                 ['key' => $section['key']],
-                $section + ['is_active' => true],
+                $section + $images + ['is_active' => true],
             );
+            $this->syncDemoImages($section['key']);
+        }
+    }
+
+    private function syncDemoImages(string $key): void
+    {
+        $shared = DemoAssetMap::homepage()[$key] ?? null;
+        if ($shared === null) {
+            return;
+        }
+
+        $section = HomepageSection::query()->where('key', $key)->first();
+        if ($section === null) {
+            return;
+        }
+
+        $updates = [];
+        foreach (['image_path', 'image_path_tablet', 'image_path_mobile'] as $column) {
+            if (DemoAssetMap::canReplace($section->{$column}, $shared[$column])) {
+                $updates[$column] = $shared[$column];
+            }
+        }
+
+        if ($updates !== []) {
+            $section->update($updates);
         }
     }
 }
