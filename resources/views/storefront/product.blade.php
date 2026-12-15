@@ -6,7 +6,7 @@
                     $primary = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
                 @endphp
                 @if ($primary)
-                    <img data-gallery-frame src="{{ $primary->url() }}" alt="{{ $product->name }}" class="aspect-[3/4] w-full border border-line object-cover">
+                    <img data-gallery-frame src="{{ $primary->url() }}" alt="{{ $product->name }}" class="aspect-[4/5] w-full border border-line object-cover sm:aspect-[3/4]">
                     <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
                         @foreach ($product->images as $image)
                             <button type="button" data-gallery-image="{{ $image->url() }}" class="h-16 w-16 shrink-0 overflow-hidden border border-line">
@@ -58,19 +58,26 @@
                     </fieldset>
                 </form>
 
+                @php
+                    $onWishlist = in_array($product->id, $wishlistProductIds ?? [], true);
+                @endphp
                 @if ($selectedVariant === null)
                     <p class="mt-6 text-sm text-muted">This combination is not available.</p>
                     <div class="mt-8 flex flex-wrap gap-3">
-                        <x-button variant="coming-soon" class="w-full sm:w-auto" disabled>Save to wishlist — Coming Soon</x-button>
+                        <x-wishlist-toggle :product-id="$product->id" :product-slug="$product->slug" :wished="$onWishlist" class="border border-line px-5 py-2.5 text-sm">
+                            <span class="ml-2">{{ $onWishlist ? 'Saved to wishlist' : 'Save to wishlist' }}</span>
+                        </x-wishlist-toggle>
                     </div>
                 @elseif (! $selectedVariant->isInStock())
                     <p class="mt-6 text-sm font-medium text-red-800" role="status">Out of Stock</p>
                     <div class="mt-8 flex flex-wrap gap-3">
-                        <x-button variant="coming-soon" class="w-full sm:w-auto" disabled>Save to wishlist — Coming Soon</x-button>
+                        <x-wishlist-toggle :product-id="$product->id" :product-slug="$product->slug" :wished="$onWishlist" class="border border-line px-5 py-2.5 text-sm">
+                            <span class="ml-2">{{ $onWishlist ? 'Saved to wishlist' : 'Save to wishlist' }}</span>
+                        </x-wishlist-toggle>
                     </div>
                 @else
                     <p class="mt-6 text-sm text-muted" role="status">{{ $selectedVariant->stock_quantity }} in stock · {{ $selectedVariant->sku }}</p>
-                    <form method="POST" action="{{ route('cart.items.store') }}" class="mt-8 space-y-4">
+                    <form id="add-to-cart" method="POST" action="{{ route('cart.items.store') }}" class="mt-8 space-y-4">
                         @csrf
                         <input type="hidden" name="product_variant_id" value="{{ $selectedVariant->id }}">
                         <label class="block text-sm font-medium">
@@ -90,11 +97,13 @@
                         @error('quantity')
                             <p class="text-sm text-red-800" role="alert">{{ $message }}</p>
                         @enderror
-                        <div class="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t border-line bg-paper px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:static sm:flex-row sm:flex-wrap sm:border-0 sm:bg-transparent sm:p-0">
-                            <x-button type="submit" class="w-full sm:w-auto">Add to cart</x-button>
-                            <x-button variant="coming-soon" class="w-full sm:w-auto" disabled>Save to wishlist — Coming Soon</x-button>
-                        </div>
                     </form>
+                    <div class="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t border-line bg-paper px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:static sm:mt-4 sm:flex-row sm:flex-wrap sm:border-0 sm:bg-transparent sm:p-0">
+                        <x-button type="submit" form="add-to-cart" class="w-full sm:w-auto">Add to cart</x-button>
+                        <x-wishlist-toggle :product-id="$product->id" :product-slug="$product->slug" :wished="$onWishlist" class="w-full border border-line px-5 py-2.5 text-sm sm:w-auto">
+                            <span class="ml-2">{{ $onWishlist ? 'Saved to wishlist' : 'Save to wishlist' }}</span>
+                        </x-wishlist-toggle>
+                    </div>
                 @endif
             </div>
         </div>

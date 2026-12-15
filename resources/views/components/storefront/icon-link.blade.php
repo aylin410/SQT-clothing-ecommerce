@@ -2,9 +2,10 @@
     'href',
     'label',
     'icon',
+    'count' => null,
 ])
 
-<a href="{{ $href }}" {{ $attributes->class('inline-flex h-11 w-11 items-center justify-center text-ink hover:text-muted') }} aria-label="{{ $label }}">
+<a href="{{ $href }}" {{ $attributes->class('relative inline-flex h-11 w-11 items-center justify-center text-ink hover:text-muted') }} aria-label="{{ $label }}">
     @switch($icon)
         @case('account')
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
@@ -22,4 +23,7 @@
             </svg>
             @break
     @endswitch
+    @if ($count !== null && (int) $count > 0)
+        <span class="absolute top-1 right-0.5 min-w-4 bg-ink px-1 text-[10px] leading-4 font-medium text-paper tabular-nums">{{ $count }}</span>
+    @endif
 </a>

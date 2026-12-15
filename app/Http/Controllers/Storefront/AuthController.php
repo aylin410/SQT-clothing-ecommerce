@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Storefront;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Wishlist\WishlistService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,7 +45,9 @@ class AuthController extends Controller
             ])->onlyInput('email');
         }
 
-        return redirect()->intended(route('account.profile'));
+        app(WishlistService::class)->mergeGuestIntoUser($request->user());
+
+        return redirect()->intended(route('account.dashboard'));
     }
 
     public function showRegister(): View
@@ -71,49 +74,51 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('account.profile');
+        app(WishlistService::class)->mergeGuestIntoUser($user);
+
+        return redirect()->route('account.dashboard');
     }
 
-public function updateProfile(Request $request): RedirectResponse
-{
-    $user = $request->user();
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $user = $request->user();
 
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'email' => [
-            'required',
-            'string',
-            'email',
-            'max:255',
-            'unique:users,email,' . $user->id,
-        ],
-    ]);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                'unique:users,email,'.$user->id,
+            ],
+        ]);
 
-    $user->update([
-        'name' => $validated['name'],
-        'email' => $validated['email'],
-    ]);
+        $user->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+        ]);
 
-    return redirect()
-        ->route('account.profile')
-        ->with('success', 'Your profile has been updated successfully.');
-}
+        return redirect()
+            ->route('account.profile')
+            ->with('status', 'Your profile has been updated.');
+    }
 
-public function updatePassword(Request $request): RedirectResponse
-{
-    $validated = $request->validate([
-        'current_password' => ['required', 'current_password'],
-        'password' => ['required', 'confirmed', Password::min(8)],
-    ]);
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
 
-    $request->user()->update([
-        'password' => Hash::make($validated['password']),
-    ]);
+        $request->user()->update([
+            'password' => Hash::make($validated['password']),
+        ]);
 
-    return redirect()
-        ->route('account.profile')
-        ->with('password_success', 'Your password has been changed successfully.');
-}
+        return redirect()
+            ->route('account.profile')
+            ->with('status', 'Your password has been changed.');
+    }
 
     public function logout(Request $request): RedirectResponse
     {

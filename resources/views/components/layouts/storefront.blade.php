@@ -17,26 +17,22 @@
                     <input id="header-search" name="q" type="search" placeholder="Search" class="w-full min-w-0 border border-line bg-paper px-3 py-2 text-sm" value="{{ request('q') }}">
                 </form>
                 <div class="min-w-0 justify-self-start md:col-start-2 md:justify-self-center">
-                    <x-storefront.logo class="h-auto w-28 max-w-full object-contain sm:w-36 md:h-20 md:w-auto md:max-w-[280px]" />
+                    <x-storefront.logo class="h-auto w-32 max-w-full object-contain sm:w-36 md:h-20 md:w-auto md:max-w-[280px]" />
                 </div>
-                <div class="col-start-2 flex shrink-0 items-center justify-end gap-0.5 sm:gap-1 md:col-start-3 md:gap-1">
+                <div class="col-start-2 flex shrink-0 items-center justify-end gap-0 md:col-start-3">
                     @if (Auth::check() && Auth::user()->role === \App\Enums\UserRole::Customer)
-    <x-storefront.icon-link href="{{ route('account.profile') }}" label="My Account" icon="account" />
-
-    <form method="POST" action="{{ route('logout') }}" class="inline">
-        @csrf
-        <button type="submit" class="px-2 py-2 text-xs hover:text-muted">
-            Logout
-        </button>
-    </form>
-@elseif (! Auth::check())
-    <x-storefront.icon-link href="{{ route('login') }}" label="Login" icon="account" />
-@endif
-                    <x-storefront.icon-link href="{{ route('wishlist') }}" label="Wishlist" icon="wishlist" />
-                    <div class="relative inline-flex items-center">
-                        <x-storefront.icon-link href="{{ route('cart') }}" label="Cart, {{ $cartItemCount }} {{ $cartItemCount === 1 ? 'item' : 'items' }}" icon="cart" />
-                        <span data-cart-count="{{ $cartItemCount }}" class="-ml-1.5 mr-1 text-xs tabular-nums text-muted">{{ $cartItemCount }}</span>
-                    </div>
+                        <x-storefront.icon-link href="{{ route('account.dashboard') }}" label="My Account" icon="account" />
+                        <form method="POST" action="{{ route('logout') }}" class="hidden sm:inline">
+                            @csrf
+                            <button type="submit" class="px-2 py-2 text-xs text-muted hover:text-ink">
+                                Log out
+                            </button>
+                        </form>
+                    @elseif (! Auth::check())
+                        <x-storefront.icon-link href="{{ route('login') }}" label="Login" icon="account" />
+                    @endif
+                    <x-storefront.icon-link href="{{ route('wishlist') }}" label="Wishlist, {{ $wishlistCount }} {{ $wishlistCount === 1 ? 'item' : 'items' }}" icon="wishlist" :count="$wishlistCount" />
+                    <x-storefront.icon-link href="{{ route('cart') }}" label="Cart, {{ $cartItemCount }} {{ $cartItemCount === 1 ? 'item' : 'items' }}" icon="cart" :count="$cartItemCount" data-cart-count="{{ $cartItemCount }}" />
                     <details class="relative lg:hidden">
                         <summary class="relative z-50 inline-flex h-11 w-11 cursor-pointer list-none items-center justify-center bg-paper text-ink hover:text-muted" aria-label="Open menu">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
@@ -78,19 +74,28 @@
         <footer class="mt-20 border-t border-line">
             <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-4 md:px-6">
                 <div>
-                    <p class="text-sm font-semibold tracking-[0.2em]">VELORA</p>
+                    <p class="text-sm font-semibold tracking-[0.2em]">{{ $storeSettings->store_name }}</p>
                     <p class="mt-3 text-sm text-muted">Everyday Style, Effortlessly.</p>
-                    <p class="mt-3 text-xs text-muted">Educational SQT course storefront. Catalog and navigation read from MySQL.</p>
+                    @if ($storeSettings->contact_email)
+                        <p class="mt-3 text-xs text-muted">{{ $storeSettings->contact_email }}</p>
+                    @endif
+                    @if ($storeSettings->contact_phone)
+                        <p class="text-xs text-muted">{{ $storeSettings->contact_phone }}</p>
+                    @endif
+                    @if ($storeSettings->store_address)
+                        <p class="text-xs text-muted">{{ $storeSettings->store_address }}</p>
+                    @endif
+                    <p class="mt-3 text-xs text-muted">An educational clothing storefront for everyday style.</p>
                 </div>
                 <div>
                     <p class="text-sm font-medium">Shop</p>
                     <ul class="mt-3 space-y-2 text-sm text-muted">
-                        <li><a href="{{ route('collections.show', 'women') }}">Women</a></li>
-                        <li><a href="{{ route('collections.show', 'men') }}">Men</a></li>
-                        <li><a href="{{ route('shop') }}">All products</a></li>
+                        <li><a class="hover:text-ink" href="{{ route('collections.show', 'women') }}">Women</a></li>
+                        <li><a class="hover:text-ink" href="{{ route('collections.show', 'men') }}">Men</a></li>
+                        <li><a class="hover:text-ink" href="{{ route('shop') }}">All products</a></li>
                         @foreach ($navigationCategories as $category)
                             @if (((int) ($category['depth'] ?? 0)) === 0)
-                                <li><a href="{{ route('categories.show', $category['slug']) }}">{{ $category['name'] }}</a></li>
+                                <li><a class="hover:text-ink" href="{{ route('categories.show', $category['slug']) }}">{{ $category['name'] }}</a></li>
                             @endif
                         @endforeach
                     </ul>
@@ -98,20 +103,20 @@
                 <div>
                     <p class="text-sm font-medium">Help</p>
                     <ul class="mt-3 space-y-2 text-sm text-muted">
-                        <li><a href="{{ route('faq') }}">FAQ</a></li>
-                        <li><a href="{{ route('shipping') }}">Shipping & returns</a></li>
-                        <li><a href="{{ route('contact') }}">Contact</a></li>
+                        <li><a class="hover:text-ink" href="{{ route('faq') }}">FAQ</a></li>
+                        <li><a class="hover:text-ink" href="{{ route('shipping') }}">Shipping & returns</a></li>
+                        <li><a class="hover:text-ink" href="{{ route('contact') }}">Contact</a></li>
                     </ul>
                 </div>
                 <div>
                     <p class="text-sm font-medium">Project</p>
                     <ul class="mt-3 space-y-2 text-sm text-muted">
-                        <li><a href="{{ route('about') }}">About us</a></li>
-                        <li><a href="{{ route('admin.dashboard') }}">Admin preview</a></li>
+                        <li><a class="hover:text-ink" href="{{ route('about') }}">About us</a></li>
+                        <li><a class="hover:text-ink" href="{{ route('admin.dashboard') }}">Admin</a></li>
                     </ul>
                 </div>
             </div>
-            <p class="border-t border-line py-4 text-center text-xs text-muted">VELORA — educational storefront. UI preview only.</p>
+            <p class="border-t border-line py-4 text-center text-xs text-muted">{{ $storeSettings->store_name }} — educational clothing storefront.</p>
         </footer>
     </body>
 </html>

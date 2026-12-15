@@ -1,8 +1,15 @@
 <x-layouts.storefront title="Shipping and returns">
     <article class="mx-auto max-w-3xl px-4 py-16 md:px-6">
         <h1 class="text-3xl font-medium">Shipping & returns</h1>
-        <p class="mt-6 text-muted leading-7">Orders in this project use a simulated checkout. Delivery statuses will be managed in the admin panel in Phase 4 and do not connect to a real carrier.</p>
+        @php
+            $shippingSentence = 'Checkout uses a simulated payment and a configurable shipping fee. The current flat rate is $'.number_format((float) $settings->shipping_flat_fee, 2);
+            if ($settings->free_shipping_threshold) {
+                $shippingSentence .= ', with free shipping on subtotals of $'.number_format((float) $settings->free_shipping_threshold, 2).' or more';
+            }
+            $shippingSentence .= '. Delivery status is updated in the admin panel and does not connect to a real carrier.';
+        @endphp
+        <p class="mt-6 text-muted leading-7">{{ $shippingSentence }}</p>
         <h2 class="mt-10 text-xl font-medium">Returns</h2>
-        <p class="mt-3 text-muted leading-7">The intended policy is a 14-day return window for unused items. This text is informational and is not backed by a returns workflow yet.</p>
+        <p class="mt-3 text-muted leading-7">This course storefront does not process carrier returns. Order status can be updated in the admin panel. There is no automated refund or pickup service.</p>
     </article>
 </x-layouts.storefront>
