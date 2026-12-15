@@ -7,6 +7,8 @@
     @forelse ($products as $product)
         <x-product-card :product="$product" />
     @empty
-        <p class="text-sm text-muted">{{ $empty }}</p>
+        <div class="col-span-full border border-dashed border-line px-6 py-16 text-center">
+            <p class="text-sm text-muted">{{ $empty }}</p>
+        </div>
     @endforelse
 </div>

@@ -17,7 +17,6 @@ class UiPreviewRoutesTest extends TestCase
             'shop' => ['/shop'],
             'cart' => ['/cart'],
             'wishlist' => ['/wishlist'],
-            'checkout' => ['/checkout'],
             'login' => ['/login'],
             'register' => ['/register'],
             'about' => ['/about'],
@@ -45,6 +44,7 @@ class UiPreviewRoutesTest extends TestCase
             'inventory' => ['/admin/inventory'],
             'orders' => ['/admin/orders'],
             'customers' => ['/admin/customers'],
+            'messages' => ['/admin/messages'],
             'reports' => ['/admin/reports'],
             'settings' => ['/admin/settings'],
             'homepage' => ['/admin/homepage'],
@@ -66,6 +66,14 @@ class UiPreviewRoutesTest extends TestCase
     public function test_guest_is_redirected_from_account_profile_to_login(): void
     {
         $this->get('/account')->assertRedirect(route('login'));
+        $this->get('/account/profile')->assertRedirect(route('login'));
+        $this->get('/account/orders')->assertRedirect(route('login'));
+        $this->get('/account/addresses')->assertRedirect(route('login'));
+    }
+
+    public function test_guest_with_empty_cart_is_redirected_from_checkout_to_cart(): void
+    {
+        $this->get('/checkout')->assertRedirect(route('cart'));
     }
 
     public function test_unknown_preview_product_is_not_found(): void

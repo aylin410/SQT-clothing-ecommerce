@@ -125,7 +125,7 @@
         </fieldset>
         <label class="flex items-center gap-2 text-sm">
             <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->is_active ?? true))>
-            Active (visible after Phase 1D storefront catalog)
+            Active (visible in the storefront)
         </label>
         <div class="flex flex-wrap gap-3">
             <x-button type="submit">{{ $product->exists ? 'Update product' : 'Save product' }}</x-button>

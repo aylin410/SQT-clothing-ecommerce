@@ -10,7 +10,7 @@
         <main class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12">
             <p class="text-xs uppercase tracking-[0.16em] text-muted">VELORA</p>
             <h1 class="mt-2 text-2xl font-medium">Administrator sign in</h1>
-            <p class="mt-2 text-sm text-muted">Staff access only. Customer accounts are not part of this phase.</p>
+            <p class="mt-2 text-sm text-muted">Staff access only. Customer accounts sign in on the storefront.</p>
 
             <form method="POST" action="{{ route('admin.login.store') }}" class="mt-8 space-y-4 border border-line bg-paper p-6">
                 @csrf

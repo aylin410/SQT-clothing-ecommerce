@@ -17,11 +17,12 @@
 
 @layer base {
     html {
+        overflow-x: clip;
         scroll-behavior: smooth;
     }
 
     body {
-        @apply bg-paper text-ink antialiased;
+        @apply overflow-x-clip bg-paper text-ink antialiased;
     }
 
     :focus-visible {
@@ -41,5 +42,18 @@
     [data-mega-tab][aria-selected='true'] {
         background-color: var(--color-canvas);
         font-weight: 600;
+    }
+
+    nav[role='navigation'] {
+        @apply flex flex-wrap items-center gap-1 text-sm;
+    }
+
+    nav[role='navigation'] a,
+    nav[role='navigation'] span {
+        @apply inline-flex min-h-9 min-w-9 items-center justify-center border border-transparent px-2;
+    }
+
+    nav[role='navigation'] [aria-current='page'] {
+        @apply border-ink;
     }
 }

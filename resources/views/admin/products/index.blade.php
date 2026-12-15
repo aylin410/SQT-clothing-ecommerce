@@ -1,8 +1,8 @@
 <x-layouts.admin title="Products">
     <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <form method="GET" action="{{ route('admin.products.index') }}" class="flex gap-2">
+        <form method="GET" action="{{ route('admin.products.index') }}" class="flex min-w-0 flex-1 flex-wrap gap-2">
             <label class="sr-only" for="product-search">Search products</label>
-            <input id="product-search" type="search" name="q" value="{{ $search }}" placeholder="Search name or slug" class="w-64 border border-line bg-paper px-3 py-2 text-sm">
+            <input id="product-search" type="search" name="q" value="{{ $search }}" placeholder="Search name or slug" class="w-full min-w-0 border border-line bg-paper px-3 py-2 text-sm sm:w-64">
             <x-button type="submit" variant="secondary">Search</x-button>
         </form>
         <x-button href="{{ route('admin.products.create') }}" variant="secondary">Add product</x-button>

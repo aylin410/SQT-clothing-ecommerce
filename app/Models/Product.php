@@ -48,6 +48,11 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     public function primaryImagePath(): ?string
     {
         $image = $this->images->firstWhere('is_primary', true) ?? $this->images->first();

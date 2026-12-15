@@ -1,5 +1,5 @@
 <x-layouts.admin title="Categories">
-    <div class="mb-6 flex items-center justify-between gap-4">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm text-muted">Hierarchy is stored with parent_id. Active categories appear in the Women, Men, and Products menus.</p>
         <x-button href="{{ route('admin.categories.create') }}" variant="secondary">Add category</x-button>
     </div>

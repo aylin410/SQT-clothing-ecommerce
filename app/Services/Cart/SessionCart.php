@@ -59,6 +59,11 @@ class SessionCart
         $this->session->put(self::SESSION_KEY, $items);
     }
 
+    public function clear(): void
+    {
+        $this->session->forget(self::SESSION_KEY);
+    }
+
     /**
      * @return Collection<int, array{
      *     variant: ProductVariant,
@@ -80,7 +85,7 @@ class SessionCart
         }
 
         $variants = ProductVariant::query()
-            ->with(['product', 'size', 'color'])
+            ->with(['product.images', 'size', 'color'])
             ->whereIn('id', array_keys($quantities))
             ->get()
             ->keyBy('id');
@@ -93,7 +98,7 @@ class SessionCart
         return $variants
             ->map(function (ProductVariant $variant) use ($quantities): array {
                 $quantity = $quantities[$variant->id];
-                $unitPrice = $variant->effectivePrice();
+                $unitPrice = round($variant->effectivePrice(), 2);
 
                 return [
                     'variant' => $variant,

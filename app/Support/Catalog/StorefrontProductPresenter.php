@@ -17,6 +17,7 @@ final class StorefrontProductPresenter
             : $product->images()->orderByDesc('is_primary')->orderBy('sort_order')->first();
 
         return [
+            'id' => $product->id,
             'slug' => $product->slug,
             'name' => $product->name,
             'category_name' => $product->category?->name ?? '',
