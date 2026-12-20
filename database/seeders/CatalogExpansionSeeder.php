@@ -8,12 +8,14 @@ use App\Models\Category;
 use App\Models\Color;
 use App\Models\Product;
 use App\Models\Size;
+use App\Support\Media\DemoAssetMap;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 
 /**
  * Task 10D catalog expansion. Idempotent: existing slugs are skipped without
- * overwriting stock, variants, or admin edits. Does not attach product images.
+ * overwriting stock, variants, or admin edits. Shared Git photos are attached
+ * when missing and when the current path is a replaceable demo asset.
  */
 class CatalogExpansionSeeder extends Seeder
 {
@@ -208,6 +210,8 @@ class CatalogExpansionSeeder extends Seeder
     private function seedIfMissing(string $slug, array $definition, Collection $sizes, Collection $colors): void
     {
         if (Product::query()->where('slug', $slug)->exists()) {
+            $this->syncDemoImage($slug);
+
             return;
         }
 
@@ -242,6 +246,37 @@ class CatalogExpansionSeeder extends Seeder
                     'is_active' => true,
                 ]);
             }
+        }
+
+        $this->syncDemoImage($slug);
+    }
+
+    private function syncDemoImage(string $slug): void
+    {
+        $path = DemoAssetMap::products()[$slug] ?? null;
+        if ($path === null) {
+            return;
+        }
+
+        $product = Product::query()->where('slug', $slug)->first();
+        if ($product === null) {
+            return;
+        }
+
+        $existing = $product->images()->orderByDesc('is_primary')->orderBy('sort_order')->first();
+        if ($existing === null) {
+            $product->images()->create([
+                'image_path' => $path,
+                'alt_text' => $product->name,
+                'sort_order' => 1,
+                'is_primary' => true,
+            ]);
+
+            return;
+        }
+
+        if (DemoAssetMap::canReplace($existing->image_path, $path)) {
+            $existing->update(['image_path' => $path]);
         }
     }
 }

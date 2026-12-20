@@ -56,6 +56,16 @@ final class DemoAssetMap
             'merino-crew-sweater' => 'images/products/merino-crew-sweater.png',
             'wide-leg-trouser' => 'images/products/wide-leg-trouser.png',
             'wool-blend-overcoat' => 'images/products/wool-blend-overcoat.png',
+            'high-rise-straight-jean' => 'images/products/high-rise-straight-jean.png',
+            'slim-tapered-jean' => 'images/products/slim-tapered-jean.png',
+            'low-profile-canvas-sneaker' => 'images/products/low-profile-canvas-sneaker.png',
+            'suede-penny-loafer' => 'images/products/suede-penny-loafer.png',
+            'woven-crossbody-bag' => 'images/products/woven-crossbody-bag.png',
+            'linen-pull-on-short' => 'images/products/linen-pull-on-short.png',
+            'fluid-midi-dress' => 'images/products/fluid-midi-dress.png',
+            'relaxed-chambray-blouse' => 'images/products/relaxed-chambray-blouse.png',
+            'silk-blend-camisole-blouse' => 'images/products/silk-blend-camisole-blouse.png',
+            'striped-jersey-tee' => 'images/products/striped-jersey-tee.png',
         ];
     }
 
