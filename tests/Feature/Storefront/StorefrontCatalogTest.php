@@ -142,7 +142,7 @@ class StorefrontCatalogTest extends TestCase
             ->assertSee('Striped Jersey Tee', false);
     }
 
-    public function test_expansion_product_without_images_adds_to_cart(): void
+    public function test_expansion_product_adds_to_cart(): void
     {
         $this->seed([
             SizeSeeder::class,

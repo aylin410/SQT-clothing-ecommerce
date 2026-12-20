@@ -19,7 +19,7 @@ class CatalogExpansionSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_expansion_seeder_adds_ten_products_without_images(): void
+    public function test_expansion_seeder_adds_ten_products_with_shared_images(): void
     {
         $this->seed([SizeSeeder::class, ColorSeeder::class, CategorySeeder::class, DemoProductSeeder::class]);
         $this->assertSame(5, Product::query()->count());
@@ -28,7 +28,11 @@ class CatalogExpansionSeederTest extends TestCase
 
         $this->assertSame(15, Product::query()->count());
         $this->assertSame(10, Product::query()->whereIn('slug', CatalogExpansionSeeder::EXPANSION_SLUGS)->count());
-        $this->assertSame(0, ProductImage::query()->whereIn('product_id', Product::query()->whereIn('slug', CatalogExpansionSeeder::EXPANSION_SLUGS)->pluck('id'))->count());
+        $this->assertSame(10, ProductImage::query()->whereIn('product_id', Product::query()->whereIn('slug', CatalogExpansionSeeder::EXPANSION_SLUGS)->pluck('id'))->count());
+        $this->assertSame(
+            'images/products/high-rise-straight-jean.png',
+            Product::query()->where('slug', 'high-rise-straight-jean')->first()?->images()->value('image_path'),
+        );
 
         $this->assertTrue(Size::query()->where('name', 'One Size')->exists());
         $this->assertTrue(Size::query()->where('name', '10')->exists());
