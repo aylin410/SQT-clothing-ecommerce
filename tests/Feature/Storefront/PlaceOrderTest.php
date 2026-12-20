@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\Cart\SessionCart;
 use App\Services\Checkout\CheckoutSession;
 use App\Services\Checkout\ShippingCalculator;
+use App\Services\Checkout\TaxCalculator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
 use Tests\TestCase;
@@ -83,7 +84,8 @@ class PlaceOrderTest extends TestCase
         $this->assertSame(PaymentStatus::Paid, $order->payment_status);
         $this->assertSame('80.00', $order->subtotal);
         $this->assertSame(number_format(ShippingCalculator::FLAT_RATE, 2, '.', ''), $order->shipping_cost);
-        $this->assertSame(number_format(80 + ShippingCalculator::FLAT_RATE, 2, '.', ''), $order->total);
+        $tax = app(TaxCalculator::class)->forSubtotal(80);
+        $this->assertSame(number_format(80 + ShippingCalculator::FLAT_RATE + $tax, 2, '.', ''), $order->total);
         $this->assertSame(3, $variant->fresh()->stock_quantity);
         $this->assertNull(session(SessionCart::SESSION_KEY));
         $this->assertSame($order->id, session(CheckoutSession::CONFIRMED_ORDER_ID));
@@ -313,23 +315,30 @@ class PlaceOrderTest extends TestCase
         $this->assertSame(PaymentStatus::Paid, $order->payment_status);
     }
 
-    public function test_admin_cannot_place_a_storefront_order(): void
+    public function test_admin_storefront_order_is_recorded_as_a_guest_order(): void
     {
         $admin = User::factory()->admin()->create();
         $variant = $this->makeVariant();
 
-        $this->actingAs($admin)->post(route('cart.items.store'), [
+        $this->actingAs($admin, 'admin')->post(route('cart.items.store'), [
             'product_variant_id' => $variant->id,
             'quantity' => 1,
         ]);
+        $this->actingAs($admin, 'admin')->get(route('checkout'))->assertOk();
 
-        $this->actingAs($admin)
-            ->post(route('checkout.store'), $this->orderFields([
-                'placement_key' => str_repeat('a', 64),
-            ]))
-            ->assertForbidden();
+        $this->actingAs($admin, 'admin')
+            ->post(route('checkout.store'), $this->orderFields())
+            ->assertRedirect();
 
-        $this->assertDatabaseCount('orders', 0);
+        $order = Order::query()->first();
+        $this->assertNotNull($order);
+        $this->assertNull($order->user_id);
+        $this->assertSame(OrderStatus::Paid, $order->status);
+        $this->assertTrue($admin->fresh()->isAdmin());
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('checkout.confirmation', $order))
+            ->assertOk();
     }
 
     public function test_guest_confirmation_is_bound_to_the_originating_session(): void

@@ -38,7 +38,7 @@ class AdminCustomerManagementTest extends TestCase
             'customer_email' => 'ada@example.com',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.customers'))
             ->assertOk()
             ->assertSee('Ada Shopper')
@@ -46,14 +46,14 @@ class AdminCustomerManagementTest extends TestCase
             ->assertSee('$36.00')
             ->assertDontSee('Store Admin');
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.customers.show', $customer))
             ->assertOk()
             ->assertSee('Boston')
             ->assertSee($own->reference)
             ->assertDontSee($guest->reference);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.customers.show', $admin))
             ->assertNotFound();
     }
@@ -64,7 +64,7 @@ class AdminCustomerManagementTest extends TestCase
         User::factory()->create(['name' => 'Ada', 'email' => 'ada@example.com']);
         User::factory()->create(['name' => 'Bea', 'email' => 'bea@example.com']);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.customers', ['q' => 'bea@']))
             ->assertOk()
             ->assertSee('Bea')

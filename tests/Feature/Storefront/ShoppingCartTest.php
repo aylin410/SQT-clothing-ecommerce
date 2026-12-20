@@ -204,9 +204,46 @@ class ShoppingCartTest extends TestCase
         ]))
             ->assertOk()
             ->assertSee('Add to cart')
+            ->assertSee('Buy now')
             ->assertDontSee('Add to cart — Coming Soon')
+            ->assertDontSee('Save to wishlist</span>', false)
+            ->assertDontSee('Quantity')
+            ->assertDontSee('VEL-TEE-BLK-M')
             ->assertSee('name="product_variant_id"', false)
             ->assertSee('value="'.$variant->id.'"', false);
+    }
+
+    public function test_buy_now_opens_checkout_with_only_that_variant(): void
+    {
+        $other = $this->makeVariant();
+        $this->post(route('cart.items.store'), [
+            'product_variant_id' => $other->id,
+            'quantity' => 1,
+        ]);
+
+        $product = Product::factory()->create(['name' => 'Buy Now Coat']);
+        $variant = ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'size_id' => Size::factory()->create(['name' => 'S'])->id,
+            'color_id' => Color::factory()->create(['name' => 'Camel'])->id,
+            'sku' => 'VEL-BUY-CAM-S',
+            'stock_quantity' => 3,
+            'is_active' => true,
+        ]);
+
+        $this->from(route('products.show', $product->slug))
+            ->post(route('cart.items.buy'), [
+                'product_variant_id' => $variant->id,
+                'quantity' => 1,
+            ])
+            ->assertRedirect(route('checkout'));
+
+        $this->assertSame([$variant->id => 1], session(SessionCart::SESSION_KEY));
+
+        $this->get(route('checkout'))
+            ->assertOk()
+            ->assertSee('Buy Now Coat')
+            ->assertDontSee('Classic Cotton Tee');
     }
 
     private function makeVariant(int $stock = 5, bool $active = true, ?float $priceOverride = null): ProductVariant

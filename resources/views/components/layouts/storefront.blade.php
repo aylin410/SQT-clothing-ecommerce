@@ -20,17 +20,7 @@
                     <x-storefront.logo class="h-auto w-32 max-w-full object-contain sm:w-36 md:h-20 md:w-auto md:max-w-[280px]" />
                 </div>
                 <div class="col-start-2 flex shrink-0 items-center justify-end gap-0 md:col-start-3">
-                    @if (Auth::check() && Auth::user()->role === \App\Enums\UserRole::Customer)
-                        <x-storefront.icon-link href="{{ route('account.dashboard') }}" label="My Account" icon="account" />
-                        <form method="POST" action="{{ route('logout') }}" class="hidden sm:inline">
-                            @csrf
-                            <button type="submit" class="px-2 py-2 text-xs text-muted hover:text-ink">
-                                Log out
-                            </button>
-                        </form>
-                    @elseif (! Auth::check())
-                        <x-storefront.icon-link href="{{ route('login') }}" label="Login" icon="account" />
-                    @endif
+                    <x-storefront.account-nav />
                     <x-storefront.icon-link href="{{ route('wishlist') }}" label="Wishlist, {{ $wishlistCount }} {{ $wishlistCount === 1 ? 'item' : 'items' }}" icon="wishlist" :count="$wishlistCount" />
                     <x-storefront.icon-link href="{{ route('cart') }}" label="Cart, {{ $cartItemCount }} {{ $cartItemCount === 1 ? 'item' : 'items' }}" icon="cart" :count="$cartItemCount" data-cart-count="{{ $cartItemCount }}" />
                     <details class="relative lg:hidden">
@@ -85,7 +75,6 @@
                     @if ($storeSettings->store_address)
                         <p class="text-xs text-muted">{{ $storeSettings->store_address }}</p>
                     @endif
-                    <p class="mt-3 text-xs text-muted">An educational clothing storefront for everyday style.</p>
                 </div>
                 <div>
                     <p class="text-sm font-medium">Shop</p>
@@ -94,7 +83,7 @@
                         <li><a class="hover:text-ink" href="{{ route('collections.show', 'men') }}">Men</a></li>
                         <li><a class="hover:text-ink" href="{{ route('shop') }}">All products</a></li>
                         @foreach ($navigationCategories as $category)
-                            @if (((int) ($category['depth'] ?? 0)) === 0)
+                            @if (((int) ($category['depth'] ?? 0)) === 0 && ($category['slug'] ?? '') !== 'clothing')
                                 <li><a class="hover:text-ink" href="{{ route('categories.show', $category['slug']) }}">{{ $category['name'] }}</a></li>
                             @endif
                         @endforeach
@@ -106,17 +95,22 @@
                         <li><a class="hover:text-ink" href="{{ route('faq') }}">FAQ</a></li>
                         <li><a class="hover:text-ink" href="{{ route('shipping') }}">Shipping & returns</a></li>
                         <li><a class="hover:text-ink" href="{{ route('contact') }}">Contact</a></li>
+                        <li><a class="hover:text-ink" href="{{ route('privacy') }}">Privacy policy</a></li>
                     </ul>
                 </div>
                 <div>
-                    <p class="text-sm font-medium">Project</p>
+                    <p class="text-sm font-medium">Company</p>
                     <ul class="mt-3 space-y-2 text-sm text-muted">
                         <li><a class="hover:text-ink" href="{{ route('about') }}">About us</a></li>
-                        <li><a class="hover:text-ink" href="{{ route('admin.dashboard') }}">Admin</a></li>
+                        <li><a class="hover:text-ink" href="{{ route('privacy') }}">Privacy policy</a></li>
                     </ul>
                 </div>
             </div>
-            <p class="border-t border-line py-4 text-center text-xs text-muted">{{ $storeSettings->store_name }} — educational clothing storefront.</p>
+            <p class="border-t border-line py-4 text-center text-xs text-muted">
+                <span>{{ $storeSettings->store_name }}</span>
+                <span class="mx-2 text-line" aria-hidden="true">·</span>
+                <a class="hover:text-ink underline underline-offset-2" href="{{ route('privacy') }}">Privacy policy</a>
+            </p>
         </footer>
     </body>
 </html>

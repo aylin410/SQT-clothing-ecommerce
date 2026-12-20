@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreContactMessageReplyRequest;
 use App\Models\ContactMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,7 @@ class ContactMessageController extends Controller
         $status = $request->query('status');
 
         $messages = ContactMessage::query()
+            ->withCount('replies')
             ->latest()
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($builder) use ($search): void {
@@ -27,6 +29,8 @@ class ContactMessageController extends Controller
             })
             ->when($status === 'unread', fn ($query) => $query->whereNull('read_at'))
             ->when($status === 'read', fn ($query) => $query->whereNotNull('read_at'))
+            ->when($status === 'replied', fn ($query) => $query->has('replies'))
+            ->when($status === 'awaiting', fn ($query) => $query->doesntHave('replies'))
             ->paginate(15)
             ->withQueryString();
 
@@ -43,9 +47,27 @@ class ContactMessageController extends Controller
             $message->update(['read_at' => now()]);
         }
 
+        $message->load(['replies.author']);
+
         return view('admin.messages.show', [
-            'message' => $message->fresh(),
+            'message' => $message->fresh(['replies.author']),
         ]);
+    }
+
+    public function reply(StoreContactMessageReplyRequest $request, ContactMessage $message): RedirectResponse
+    {
+        $message->replies()->create([
+            'user_id' => $request->user('admin')->id,
+            'body' => $request->validated('body'),
+        ]);
+
+        if ($message->read_at === null) {
+            $message->update(['read_at' => now()]);
+        }
+
+        return redirect()
+            ->route('admin.messages.show', $message)
+            ->with('status', 'Reply saved in the admin panel. It was not emailed because outbound mail is not configured.');
     }
 
     public function markRead(ContactMessage $message): RedirectResponse

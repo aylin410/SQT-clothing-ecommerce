@@ -48,7 +48,12 @@
                 {{ $order->shipping_city }} {{ $order->shipping_postal_code }}<br>
                 {{ $order->shipping_country }}
             </p>
-        </section>
+            @if ($order->payment_status === \App\Enums\PaymentStatus::Paid && $order->status !== \App\Enums\OrderStatus::Cancelled)
+                <p class="mt-4">
+                    <x-status-badge :status="$order->shipment_status ?? \App\Enums\ShipmentStatus::AwaitingShipment" />
+                </p>
+                <p class="mt-3"><a class="underline-offset-4 hover:underline" href="{{ route('admin.shipments.show', $order) }}">Manage shipment</a></p>
+            @endif
     </div>
 
     <section class="mt-8">

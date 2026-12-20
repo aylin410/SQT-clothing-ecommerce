@@ -17,7 +17,7 @@
         </a>
         @if (! empty($product['id']))
             <div class="absolute right-2 top-2 z-10">
-                <x-wishlist-toggle :product-id="$product['id']" :product-slug="$product['slug']" :wished="$wished" class="border border-line bg-paper/90 p-2" />
+                <x-wishlist-toggle :product-id="$product['id']" :product-slug="$product['slug']" :wished="$wished" />
             </div>
         @endif
     </div>

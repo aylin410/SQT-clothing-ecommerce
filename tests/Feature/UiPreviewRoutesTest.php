@@ -20,6 +20,7 @@ class UiPreviewRoutesTest extends TestCase
             'login' => ['/login'],
             'register' => ['/register'],
             'about' => ['/about'],
+            'privacy' => ['/privacy'],
             'contact' => ['/contact'],
             'faq' => ['/faq'],
             'shipping' => ['/shipping-returns'],
@@ -47,6 +48,7 @@ class UiPreviewRoutesTest extends TestCase
             'messages' => ['/admin/messages'],
             'reports' => ['/admin/reports'],
             'settings' => ['/admin/settings'],
+            'content' => ['/admin/content'],
             'homepage' => ['/admin/homepage'],
         ];
     }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\ShipmentStatus;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'placement_key',
     'status',
     'payment_status',
+    'shipment_status',
     'currency',
     'subtotal',
     'shipping_cost',
@@ -29,6 +31,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'shipping_city',
     'shipping_postal_code',
     'shipping_country',
+    'shipping_carrier',
+    'tracking_number',
+    'estimated_delivery_date',
+    'shipped_at',
+    'delivered_at',
 ])]
 class Order extends Model
 {
@@ -40,9 +47,13 @@ class Order extends Model
         return [
             'status' => OrderStatus::class,
             'payment_status' => PaymentStatus::class,
+            'shipment_status' => ShipmentStatus::class,
             'subtotal' => 'decimal:2',
             'shipping_cost' => 'decimal:2',
             'total' => 'decimal:2',
+            'estimated_delivery_date' => 'date',
+            'shipped_at' => 'datetime',
+            'delivered_at' => 'datetime',
         ];
     }
 
@@ -59,5 +70,10 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function shipmentEvents(): HasMany
+    {
+        return $this->hasMany(ShipmentEvent::class)->latest();
     }
 }

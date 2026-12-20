@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Storefront;
 
-use App\Enums\UserRole;
 use App\Exceptions\CheckoutException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Storefront\PlaceOrderRequest;
@@ -18,11 +17,9 @@ class CheckoutController extends Controller
 {
     public function show(Request $request, CheckoutService $checkout): View|RedirectResponse
     {
-        $user = $request->user();
-
-        if ($user !== null && $user->role !== UserRole::Customer) {
-            abort(403, 'Customer access required.');
-        }
+        $candidate = $request->user('web');
+        $user = $checkout->ownerUserId($candidate) === null ? null : $candidate;
+        $isGuest = $user === null;
 
         if ($checkout->isEmpty()) {
             return redirect()->route('cart')->with('error', 'Your cart is empty. Add items before checkout.');
@@ -48,14 +45,16 @@ class CheckoutController extends Controller
 
         $request->session()->put(CheckoutSession::QUOTE_FINGERPRINT, $quote->fingerprint());
 
-        $addresses = $user?->addresses()->orderByDesc('is_default')->latest()->get() ?? collect();
+        $addresses = $isGuest
+            ? collect()
+            : $user->addresses()->orderByDesc('is_default')->latest()->get();
         $defaultAddress = $addresses->firstWhere('is_default', true) ?? $addresses->first();
         $selectedAddressId = old('saved_address_id', $defaultAddress?->id);
         $selectedAddress = $addresses->firstWhere('id', (int) $selectedAddressId) ?? $defaultAddress;
 
         return view('storefront.checkout', [
             'quote' => $quote,
-            'isGuest' => $user === null,
+            'isGuest' => $isGuest,
             'placementKey' => $placementKey,
             'addresses' => $addresses,
             'selectedAddressId' => $selectedAddressId,

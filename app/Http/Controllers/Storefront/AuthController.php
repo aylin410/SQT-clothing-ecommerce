@@ -27,7 +27,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        if (! Auth::guard('web')->attempt($credentials)) {
             return back()->withErrors([
                 'email' => 'The provided credentials are incorrect.',
             ])->onlyInput('email');
@@ -35,17 +35,15 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        if ($request->user()->role !== UserRole::Customer) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        if ($request->user('web')?->role !== UserRole::Customer) {
+            Auth::guard('web')->logout();
 
             return back()->withErrors([
                 'email' => 'These credentials do not match a customer account.',
             ])->onlyInput('email');
         }
 
-        app(WishlistService::class)->mergeGuestIntoUser($request->user());
+        app(WishlistService::class)->mergeGuestIntoUser($request->user('web'));
 
         return redirect()->intended(route('account.dashboard'));
     }
@@ -70,7 +68,7 @@ class AuthController extends Controller
             'role' => UserRole::Customer,
         ]);
 
-        Auth::login($user);
+        Auth::guard('web')->login($user);
 
         $request->session()->regenerate();
 
@@ -122,9 +120,7 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        Auth::logout();
-
-        $request->session()->invalidate();
+        Auth::guard('web')->logout();
         $request->session()->regenerateToken();
 
         return redirect()->route('home');

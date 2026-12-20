@@ -86,13 +86,27 @@ class WishlistTest extends TestCase
         $this->get(route('shop'))
             ->assertOk()
             ->assertSee('Save to wishlist', false)
+            ->assertSee('fill-none', false)
+            ->assertDontSee('text-red-600', false)
             ->assertDontSee('Save to wishlist — Coming Soon');
 
         $this->from(route('shop'))->post(route('wishlist.toggle', $product));
 
         $this->get(route('shop'))
             ->assertOk()
-            ->assertSee('Remove from wishlist', false);
+            ->assertSee('Remove from wishlist', false)
+            ->assertSee('text-red-600', false);
+    }
+
+    public function test_product_page_places_an_icon_only_wishlist_on_the_image(): void
+    {
+        $product = $this->makeProduct('Classic Cotton T-Shirt');
+
+        $this->get(route('products.show', $product->slug))
+            ->assertOk()
+            ->assertSee('Save to wishlist', false)
+            ->assertDontSee('Save to wishlist</span>', false)
+            ->assertSee('Buy now');
     }
 
     private function makeProduct(string $name = 'Classic Cotton Tee'): Product

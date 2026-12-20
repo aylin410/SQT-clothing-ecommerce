@@ -13,6 +13,7 @@ class CheckoutService
     public function __construct(
         private SessionCart $cart,
         private ShippingCalculator $shippingCalculator,
+        private TaxCalculator $taxCalculator,
     ) {}
 
     public function isEmpty(): bool
@@ -95,12 +96,14 @@ class CheckoutService
     {
         $subtotal = round((float) $lines->sum('line_total'), 2);
         $shippingCost = $this->shippingCalculator->forSubtotal($subtotal);
+        $taxCost = $this->taxCalculator->forSubtotal($subtotal);
 
         return new CheckoutQuote(
             lines: $lines,
             subtotal: $subtotal,
             shippingCost: $shippingCost,
-            total: round($subtotal + $shippingCost, 2),
+            taxCost: $taxCost,
+            total: round($subtotal + $shippingCost + $taxCost, 2),
             currency: ShippingCalculator::CURRENCY,
         );
     }

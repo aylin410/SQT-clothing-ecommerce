@@ -23,6 +23,7 @@ final readonly class CheckoutQuote
         public Collection $lines,
         public float $subtotal,
         public float $shippingCost,
+        public float $taxCost,
         public float $total,
         public string $currency,
     ) {}
@@ -40,7 +41,7 @@ final readonly class CheckoutQuote
 
         return hash(
             'sha256',
-            $parts.'|'.number_format($this->shippingCost, 2, '.', '').'|'.number_format($this->total, 2, '.', ''),
+            $parts.'|'.number_format($this->shippingCost, 2, '.', '').'|'.number_format($this->taxCost, 2, '.', '').'|'.number_format($this->total, 2, '.', ''),
         );
     }
 }

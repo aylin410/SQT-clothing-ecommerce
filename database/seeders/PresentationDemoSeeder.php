@@ -4,12 +4,15 @@ namespace Database\Seeders;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\ShipmentStatus;
 use App\Enums\UserRole;
 use App\Models\ContactMessage;
+use App\Models\ContactMessageReply;
 use App\Models\CustomerAddress;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
+use App\Models\ShipmentEvent;
 use App\Models\User;
 use App\Services\Admin\OrderFulfillment;
 use App\Services\Checkout\ShippingCalculator;
@@ -33,6 +36,8 @@ class PresentationDemoSeeder extends Seeder
         $customers = $this->seedCustomers();
         $this->seedOrders($customers);
         $this->seedMessages($customers);
+        $this->seedDemoReplies();
+        $this->seedDemoShipments();
 
         $this->command?->info('Demo customers: '.count($customers));
         $this->command?->info('Demo placement orders: '.Order::query()->where('placement_key', 'like', 'demo-presentation-order-%')->count());
@@ -186,6 +191,7 @@ class PresentationDemoSeeder extends Seeder
                 'placement_key' => $definition['placement_key'],
                 'status' => OrderStatus::Paid,
                 'payment_status' => PaymentStatus::Paid,
+                'shipment_status' => ShipmentStatus::AwaitingShipment,
                 'currency' => ShippingCalculator::CURRENCY,
                 'subtotal' => $subtotal,
                 'shipping_cost' => $shippingCost,
@@ -356,6 +362,12 @@ class PresentationDemoSeeder extends Seeder
                     $this->address('Priya Nair', '+13035550109', '1700 Broadway', 'Denver', '80202', 'United States'),
                 ],
             ],
+            [
+                'name' => 'Riley Quinn',
+                'email' => 'riley.quinn@example.com',
+                'registered_days_ago' => 0,
+                'addresses' => [],
+            ],
         ];
     }
 
@@ -500,6 +512,124 @@ class PresentationDemoSeeder extends Seeder
                 'read' => false,
             ],
         ];
+    }
+
+    private function seedDemoReplies(): void
+    {
+        $admin = User::query()->where('role', UserRole::Admin)->first();
+
+        if ($admin === null) {
+            return;
+        }
+
+        foreach ($this->replyDefinitions() as $definition) {
+            $message = ContactMessage::query()
+                ->where('email', $definition['email'])
+                ->where('subject', $definition['subject'])
+                ->first();
+
+            if ($message === null) {
+                continue;
+            }
+
+            ContactMessageReply::query()->firstOrCreate(
+                [
+                    'contact_message_id' => $message->id,
+                    'body' => $definition['body'],
+                ],
+                [
+                    'user_id' => $admin->id,
+                ],
+            );
+        }
+    }
+
+    /**
+     * @return list<array{email: string, subject: string, body: string}>
+     */
+    private function replyDefinitions(): array
+    {
+        return [
+            [
+                'email' => self::PRIMARY_EMAIL,
+                'subject' => 'Sizing for the merino crew sweater',
+                'body' => 'The merino crew is true to size. Stay with small unless you want a looser layering fit. This reply is stored in the admin panel and was not emailed.',
+            ],
+            [
+                'email' => 'elena.rossi@example.com',
+                'subject' => 'Shipping time for a paid order',
+                'body' => 'Paid orders appear under Shipping & Delivery. Status is updated manually for the course demonstration and is not sent to a carrier.',
+            ],
+        ];
+    }
+
+    private function seedDemoShipments(): void
+    {
+        $this->applyDemoShipment('demo-presentation-order-02', ShipmentStatus::Preparing, null, null, null);
+        $this->applyDemoShipment('demo-presentation-order-06', ShipmentStatus::Shipped, 'VELORA Demo Carrier', 'DEMO-VEL-06', 4);
+        $this->applyDemoShipment('demo-presentation-order-11', ShipmentStatus::OutForDelivery, 'VELORA Demo Carrier', 'DEMO-VEL-11', 2);
+        $this->applyDemoShipment('demo-presentation-order-25', ShipmentStatus::Preparing, null, null, null);
+    }
+
+    private function applyDemoShipment(
+        string $placementKey,
+        ShipmentStatus $target,
+        ?string $carrier,
+        ?string $tracking,
+        ?int $etaDays,
+    ): void {
+        $order = Order::query()
+            ->where('placement_key', $placementKey)
+            ->where('payment_status', PaymentStatus::Paid)
+            ->where('status', '!=', OrderStatus::Cancelled)
+            ->first();
+
+        if ($order === null) {
+            return;
+        }
+
+        if ($order->shipment_status === $target && ($tracking === null || $order->tracking_number === $tracking)) {
+            return;
+        }
+
+        $order->shipment_status = $target;
+        $order->shipping_carrier = $carrier ?? $order->shipping_carrier;
+        $order->tracking_number = $tracking ?? $order->tracking_number;
+
+        if ($etaDays !== null && $order->estimated_delivery_date === null) {
+            $order->estimated_delivery_date = now()->addDays($etaDays)->toDateString();
+        }
+
+        if (in_array($target, [ShipmentStatus::Shipped, ShipmentStatus::OutForDelivery, ShipmentStatus::Delivered], true) && $order->shipped_at === null) {
+            $order->shipped_at = now()->subDay();
+        }
+
+        $order->save();
+
+        if ($order->shipmentEvents()->exists()) {
+            return;
+        }
+
+        $from = ShipmentStatus::AwaitingShipment;
+        $cursor = $from;
+
+        while ($cursor !== $target) {
+            $next = $cursor->next();
+
+            if ($next === null) {
+                break;
+            }
+
+            ShipmentEvent::query()->create([
+                'order_id' => $order->id,
+                'user_id' => null,
+                'from_status' => $cursor,
+                'to_status' => $next,
+                'note' => 'Presentation demo shipment step',
+            ]);
+
+            $cursor = $next;
+        }
     }
 
     /**

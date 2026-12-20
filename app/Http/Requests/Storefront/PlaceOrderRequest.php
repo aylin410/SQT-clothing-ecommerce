@@ -11,9 +11,7 @@ class PlaceOrderRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        return $user === null || $user->role === UserRole::Customer;
+        return true;
     }
 
     /**
@@ -31,7 +29,7 @@ class PlaceOrderRequest extends FormRequest
             'shipping_postal_code' => ['required', 'string', 'max:20'],
             'shipping_country' => ['required', 'string', 'max:255'],
             'saved_address_id' => ['nullable', 'integer'],
-            'payment_method' => ['required', Rule::enum(SimulatedPaymentMethod::class)],
+            'payment_method' => ['sometimes', Rule::enum(SimulatedPaymentMethod::class)],
             'placement_key' => ['required', 'string', 'size:64'],
         ];
     }
@@ -52,10 +50,16 @@ class PlaceOrderRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $addressId = $this->integer('saved_address_id');
-        $user = $this->user();
+        if (! $this->filled('payment_method')) {
+            $this->merge([
+                'payment_method' => SimulatedPaymentMethod::DemoSuccess->value,
+            ]);
+        }
 
-        if ($addressId < 1 || $user === null) {
+        $addressId = $this->integer('saved_address_id');
+        $user = $this->user('web');
+
+        if ($addressId < 1 || $user === null || $user->role !== UserRole::Customer) {
             return;
         }
 

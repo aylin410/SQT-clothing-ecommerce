@@ -18,7 +18,8 @@ class ShopController extends Controller
         $sort = $request->string('sort')->toString() ?: 'featured';
 
         $all = CategoryHierarchy::load();
-        $nav = CategoryHierarchy::flatten($all, true);
+        $nav = CategoryHierarchy::flatten($all, true)
+            ->reject(fn ($category): bool => $category->slug === 'clothing');
 
         $query = Product::query()->active()->with(['category', 'images']);
 

@@ -19,10 +19,10 @@ class AdminAuthTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get('/admin')->assertForbidden();
+        $this->actingAs($user)->get('/admin')->assertRedirect(route('admin.login'));
     }
 
-    public function test_admin_can_login_and_logout(): void
+    public function test_admin_can_login_and_logout_without_affecting_the_storefront_guard(): void
     {
         $admin = User::factory()->admin()->create([
             'email' => 'admin@example.com',
@@ -34,10 +34,31 @@ class AdminAuthTest extends TestCase
             'password' => 'secret-pass',
         ])->assertRedirect(route('admin.dashboard'));
 
-        $this->assertAuthenticatedAs($admin);
+        $this->assertAuthenticatedAs($admin, 'admin');
+        $this->assertGuest('web');
+
+        $this->get('/')->assertOk()->assertSee('Login')->assertDontSee('My Account');
 
         $this->post('/admin/logout')->assertRedirect(route('admin.login'));
-        $this->assertGuest();
+        $this->assertGuest('admin');
+        $this->assertGuest('web');
+    }
+
+    public function test_storefront_login_does_not_open_the_admin_panel(): void
+    {
+        $customer = User::factory()->create([
+            'email' => 'ada@example.com',
+            'password' => 'secret-pass',
+        ]);
+
+        $this->post('/login', [
+            'email' => 'ada@example.com',
+            'password' => 'secret-pass',
+        ])->assertRedirect(route('account.dashboard'));
+
+        $this->assertAuthenticatedAs($customer, 'web');
+        $this->assertGuest('admin');
+        $this->get('/admin')->assertRedirect(route('admin.login'));
     }
 
     public function test_invalid_login_is_rejected(): void
@@ -60,6 +81,23 @@ class AdminAuthTest extends TestCase
             'password' => 'secret-pass',
         ])->assertRedirect('/admin/login')->assertSessionHasErrors('email');
 
-        $this->assertGuest();
+        $this->assertGuest('admin');
+        $this->assertGuest('web');
+    }
+
+    public function test_admin_credentials_cannot_open_the_storefront_account(): void
+    {
+        User::factory()->admin()->create([
+            'email' => 'admin@example.com',
+            'password' => 'secret-pass',
+        ]);
+
+        $this->from('/login')->post('/login', [
+            'email' => 'admin@example.com',
+            'password' => 'secret-pass',
+        ])->assertRedirect('/login')->assertSessionHasErrors('email');
+
+        $this->assertGuest('web');
+        $this->assertGuest('admin');
     }
 }

@@ -27,7 +27,7 @@ class LiveNavigationCategoriesTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)->post('/admin/categories', [
+        $this->actingAs($admin, 'admin')->post('/admin/categories', [
             'name' => 'Demo Outerwear',
             'sort_order' => 5,
             'is_active' => '1',

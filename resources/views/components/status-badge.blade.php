@@ -1,9 +1,11 @@
 @props(['status'])
 
 @php
-    $label = is_object($status) && isset($status->name) ? $status->name : (string) $status;
+    $label = is_object($status) && method_exists($status, 'label')
+        ? $status->label()
+        : (is_object($status) && isset($status->name) ? $status->name : (string) $status);
     $tone = match (is_object($status) ? $status->value ?? strtolower($label) : strtolower($label)) {
-        'paid', 'fulfilled' => 'border-ink bg-ink text-paper',
+        'paid', 'fulfilled', 'delivered' => 'border-ink bg-ink text-paper',
         'cancelled', 'failed', 'unpaid' => 'border-line bg-canvas text-muted',
         default => 'border-line bg-paper text-ink',
     };

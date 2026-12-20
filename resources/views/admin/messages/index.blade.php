@@ -10,6 +10,8 @@
                 <option value="">All</option>
                 <option value="unread" @selected($statusFilter === 'unread')>Unread</option>
                 <option value="read" @selected($statusFilter === 'read')>Read</option>
+                <option value="replied" @selected($statusFilter === 'replied')>Replied</option>
+                <option value="awaiting" @selected($statusFilter === 'awaiting')>Awaiting reply</option>
             </select>
         </div>
         <x-button type="submit" variant="secondary">Filter</x-button>
@@ -38,7 +40,12 @@
                             </td>
                             <td class="px-4 py-3">{{ $message->subject }}</td>
                             <td class="px-4 py-3 text-muted">{{ $message->created_at->format('d M Y H:i') }}</td>
-                            <td class="px-4 py-3">{{ $message->isRead() ? 'Read' : 'Unread' }}</td>
+                            <td class="px-4 py-3">
+                                {{ $message->isRead() ? 'Read' : 'Unread' }}
+                                @if ($message->hasReplies())
+                                    · Replied
+                                @endif
+                            </td>
                             <td class="px-4 py-3 text-right">
                                 <a class="underline-offset-4 hover:underline" href="{{ route('admin.messages.show', $message) }}">View</a>
                             </td>
