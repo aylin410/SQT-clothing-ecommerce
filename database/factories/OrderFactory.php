@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\ShipmentStatus;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -45,6 +46,15 @@ class OrderFactory extends Factory
     {
         return $this->state(fn (): array => [
             'user_id' => null,
+        ]);
+    }
+
+    public function paid(): static
+    {
+        return $this->state(fn (): array => [
+            'status' => OrderStatus::Paid,
+            'payment_status' => PaymentStatus::Paid,
+            'shipment_status' => ShipmentStatus::AwaitingShipment,
         ]);
     }
 }

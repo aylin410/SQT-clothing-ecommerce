@@ -38,7 +38,7 @@ class AdminDashboardTest extends TestCase
             'total' => 999.00,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('$40.00')
@@ -52,7 +52,7 @@ class AdminDashboardTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('No orders yet')
@@ -69,7 +69,7 @@ class AdminDashboardTest extends TestCase
             'total' => 40.00,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.reports'))
             ->assertOk()
             ->assertSee('$40.00')

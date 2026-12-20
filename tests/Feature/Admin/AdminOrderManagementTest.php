@@ -30,7 +30,7 @@ class AdminOrderManagementTest extends TestCase
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.orders'))
             ->assertOk()
             ->assertSee($guest->reference)
@@ -38,19 +38,19 @@ class AdminOrderManagementTest extends TestCase
             ->assertSee($other->reference)
             ->assertDontSee('Coming Soon');
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.orders', ['q' => 'guest@example.com']))
             ->assertOk()
             ->assertSee($guest->reference)
             ->assertDontSee($other->reference);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.orders', ['status' => 'pending']))
             ->assertOk()
             ->assertSee($other->reference)
             ->assertDontSee($guest->reference);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.orders.show', $guest))
             ->assertOk()
             ->assertSee($guest->shipping_address_line)
@@ -68,7 +68,7 @@ class AdminOrderManagementTest extends TestCase
         ]);
         OrderItem::factory()->create(['order_id' => $order->id]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->patch(route('admin.orders.status', $order), ['status' => 'fulfilled'])
             ->assertRedirect(route('admin.orders.show', $order));
 
@@ -94,7 +94,7 @@ class AdminOrderManagementTest extends TestCase
             'quantity' => 2,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->patch(route('admin.orders.status', $order), ['status' => 'cancelled'])
             ->assertRedirect(route('admin.orders.show', $order));
 
@@ -102,7 +102,7 @@ class AdminOrderManagementTest extends TestCase
         $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
         $this->assertSame(PaymentStatus::Refunded, $order->fresh()->payment_status);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->patch(route('admin.orders.status', $order), ['status' => 'cancelled'])
             ->assertRedirect(route('admin.orders.show', $order))
             ->assertSessionHas('error');
@@ -117,10 +117,10 @@ class AdminOrderManagementTest extends TestCase
 
         $this->actingAs($customer)
             ->get(route('admin.orders'))
-            ->assertForbidden();
+            ->assertRedirect(route('admin.login'));
 
         $this->actingAs($customer)
             ->get(route('admin.orders.show', $order))
-            ->assertForbidden();
+            ->assertRedirect(route('admin.login'));
     }
 }

@@ -22,7 +22,7 @@ class AdminSettingsTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->put(route('admin.settings.update'), [
                 'store_name' => 'VELORA Studio',
                 'contact_email' => 'studio@velora.local',

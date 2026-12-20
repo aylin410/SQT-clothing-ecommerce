@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Size;
 use App\Models\User;
+use Database\Seeders\CatalogExpansionSeeder;
 use Database\Seeders\CategorySeeder;
 use Database\Seeders\ColorSeeder;
 use Database\Seeders\DemoProductSeeder;
@@ -30,7 +31,8 @@ class StorefrontCatalogTest extends TestCase
             ->assertSee('id="men-menu"', false)
             ->assertSee('Spring / Summer', false)
             ->assertDontSee('id="products-menu"', false)
-            ->assertSee('>Clothing</a>', false)
+            ->assertDontSee('href="'.route('categories.show', 'clothing').'"', false)
+            ->assertSee('categories/clothing?gender=women', false)
             ->assertSee('>T-Shirts</a>', false)
             ->assertSee('Sneakers')
             ->assertDontSee('Archive', false);
@@ -46,6 +48,16 @@ class StorefrontCatalogTest extends TestCase
         $this->get('/categories/clothing-live')
             ->assertOk()
             ->assertSee('Nested Tee');
+    }
+
+    public function test_shop_category_filter_omits_the_top_level_clothing_entry(): void
+    {
+        $this->seed([SizeSeeder::class, ColorSeeder::class, CategorySeeder::class]);
+
+        $this->get(route('shop'))
+            ->assertOk()
+            ->assertSee('— T-Shirts', false)
+            ->assertDontSee('<option value="clothing">Clothing</option>', false);
     }
 
     public function test_inactive_category_is_hidden_from_menu_and_pages(): void
@@ -64,8 +76,10 @@ class StorefrontCatalogTest extends TestCase
         $this->get('/products/classic-cotton-tee')
             ->assertOk()
             ->assertSee('Classic Cotton T-Shirt')
-            ->assertSee('VEL-TS-BLA-XS', false)
+            ->assertDontSee('VEL-TS-BLA-XS', false)
+            ->assertDontSee('Quantity')
             ->assertSee('Add to cart')
+            ->assertSee('Buy now')
             ->assertDontSee('Add to cart — Coming Soon');
 
         $this->get('/products/merino-crew-sweater?color=Camel&size=XL')
@@ -106,6 +120,49 @@ class StorefrontCatalogTest extends TestCase
         $this->assertSame(99, $variant->fresh()->stock_quantity);
     }
 
+    public function test_product_detail_shows_related_products_from_same_category(): void
+    {
+        $this->seed([
+            SizeSeeder::class,
+            ColorSeeder::class,
+            CategorySeeder::class,
+            DemoProductSeeder::class,
+            CatalogExpansionSeeder::class,
+        ]);
+
+        $this->get('/products/high-rise-straight-jean')
+            ->assertOk()
+            ->assertSee('Related products', false)
+            ->assertSee('Slim Tapered Jean', false)
+            ->assertSee(route('products.show', 'slim-tapered-jean'), false);
+
+        $this->get('/products/wool-blend-overcoat')
+            ->assertOk()
+            ->assertSee('Related products', false)
+            ->assertSee('Striped Jersey Tee', false);
+    }
+
+    public function test_expansion_product_without_images_adds_to_cart(): void
+    {
+        $this->seed([
+            SizeSeeder::class,
+            ColorSeeder::class,
+            CategorySeeder::class,
+            DemoProductSeeder::class,
+            CatalogExpansionSeeder::class,
+        ]);
+
+        $variant = ProductVariant::query()->where('sku', 'VEL-SN-LP-WHI-10')->firstOrFail();
+
+        $this->from(route('products.show', 'low-profile-canvas-sneaker'))
+            ->post(route('cart.items.store'), [
+                'product_variant_id' => $variant->id,
+                'quantity' => 1,
+            ])
+            ->assertRedirect(route('products.show', 'low-profile-canvas-sneaker'))
+            ->assertSessionHas('status', 'Added to cart.');
+    }
+
     public function test_admin_inventory_shows_availability(): void
     {
         $admin = User::factory()->admin()->create();
@@ -118,7 +175,7 @@ class StorefrontCatalogTest extends TestCase
             'sku' => 'VEL-ZERO-1',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get('/admin/inventory')
             ->assertOk()
             ->assertSee('Stock Tee')

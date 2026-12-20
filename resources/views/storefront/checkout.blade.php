@@ -17,11 +17,11 @@
                 <section class="border border-line p-6">
                     <h2 class="text-lg font-medium">Contact</h2>
                     <div class="mt-6 space-y-4">
-                        <x-form-input name="customer_name" label="Full name" :value="$customerName" required autocomplete="name" />
+                        <x-form-input name="customer_name" label="Full name" :value="$customerName" required autocomplete="{{ $isGuest ? 'off' : 'name' }}" />
                         @error('customer_name')
                             <p class="text-sm text-red-700" role="alert">{{ $message }}</p>
                         @enderror
-                        <x-form-input name="customer_email" label="Email" type="email" :value="$customerEmail" required autocomplete="email" />
+                        <x-form-input name="customer_email" label="Email" type="email" :value="$customerEmail" required autocomplete="{{ $isGuest ? 'off' : 'email' }}" />
                         @error('customer_email')
                             <p class="text-sm text-red-700" role="alert">{{ $message }}</p>
                         @enderror
@@ -65,12 +65,16 @@
                             </label>
                         </fieldset>
                     @endif
-                    <div class="mt-6 space-y-4">
-                        <x-form-input name="shipping_name" label="Recipient name" :value="$shippingName" required autocomplete="shipping name" />
+                    <div
+                        class="mt-6 space-y-4"
+                        data-new-address-fields
+                        @class(['hidden' => ! $isGuest && $selectedAddressId])
+                    >
+                        <x-form-input name="shipping_name" label="Recipient name" :value="$shippingName" required autocomplete="{{ $isGuest ? 'off' : 'shipping name' }}" />
                         @error('shipping_name')
                             <p class="text-sm text-red-700" role="alert">{{ $message }}</p>
                         @enderror
-                        <x-form-input name="shipping_phone" label="Phone" type="tel" :value="$shippingPhone" required autocomplete="tel" />
+                        <x-form-input name="shipping_phone" label="Phone" type="tel" :value="$shippingPhone" required autocomplete="{{ $isGuest ? 'off' : 'tel' }}" />
                         @error('shipping_phone')
                             <p class="text-sm text-red-700" role="alert">{{ $message }}</p>
                         @enderror
@@ -97,32 +101,7 @@
                             <p class="text-sm text-red-700" role="alert">{{ $message }}</p>
                         @enderror
                     </div>
-                </section>
-
-                <section class="border border-line p-6" aria-labelledby="demo-payment-heading">
-                    <h2 id="demo-payment-heading" class="text-lg font-medium">Simulated payment</h2>
-                    <p class="mt-2 text-sm text-muted">This is a course demo. Choose an outcome below. No card number, CVV, or bank details are collected or stored, and no real money is moved.</p>
-                    <fieldset class="mt-6 space-y-3">
-                        <legend class="text-sm font-medium">Payment outcome</legend>
-                        <label class="flex cursor-pointer items-start gap-3 border border-line px-3 py-3">
-                            <input class="mt-1" type="radio" name="payment_method" value="demo_success" @checked(old('payment_method', 'demo_success') === 'demo_success') required>
-                            <span>
-                                <span class="block text-sm font-medium">Demo success</span>
-                                <span class="block text-sm text-muted">Simulates an approved payment and places the order.</span>
-                            </span>
-                        </label>
-                        <label class="flex cursor-pointer items-start gap-3 border border-line px-3 py-3">
-                            <input class="mt-1" type="radio" name="payment_method" value="demo_decline" @checked(old('payment_method') === 'demo_decline')>
-                            <span>
-                                <span class="block text-sm font-medium">Demo decline</span>
-                                <span class="block text-sm text-muted">Simulates a declined payment. The cart is kept and no order is created.</span>
-                            </span>
-                        </label>
-                    </fieldset>
-                    @error('payment_method')
-                        <p class="mt-3 text-sm text-red-700" role="alert">{{ $message }}</p>
-                    @enderror
-                    <div class="mt-6">
+                    <div class="mt-8">
                         <x-button type="submit" class="w-full" data-checkout-submit>Place order</x-button>
                     </div>
                 </section>
@@ -161,12 +140,16 @@
                         <dt class="text-muted">Shipping</dt>
                         <dd>${{ number_format($quote->shippingCost, 2) }}</dd>
                     </div>
+                    <div class="flex justify-between">
+                        <dt class="text-muted">Tax</dt>
+                        <dd>${{ number_format($quote->taxCost, 2) }}</dd>
+                    </div>
                     <div class="flex justify-between text-base font-medium">
                         <dt>Total ({{ $quote->currency }})</dt>
                         <dd>${{ number_format($quote->total, 2) }}</dd>
                     </div>
                 </dl>
-                <p class="mt-4 text-xs text-muted">Prices are calculated on the server from the current catalog and cart. Shipping is ${{ number_format($quote->shippingCost, 2) }} for this order based on store settings.</p>
+                <p class="mt-4 text-xs text-muted">Prices are calculated on the server from the current catalog and cart. Tax is {{ number_format(\App\Services\Checkout\TaxCalculator::RATE * 100, 0) }}% of the subtotal. Shipping is ${{ number_format($quote->shippingCost, 2) }} for this order based on store settings.</p>
             </aside>
         </form>
     </div>
@@ -184,21 +167,30 @@
             if (! (input instanceof HTMLInputElement) || input.name !== 'saved_address_id') {
                 return;
             }
-            if (input.dataset.manual !== undefined) {
-                return;
-            }
+            const fields = form.querySelector('[data-new-address-fields]');
             const set = (name, value) => {
                 const field = form.querySelector(`[name="${name}"]`);
                 if (field instanceof HTMLInputElement) {
                     field.value = value ?? '';
                 }
             };
+            if (input.dataset.manual !== undefined) {
+                set('shipping_name', '');
+                set('shipping_phone', '');
+                set('shipping_address_line', '');
+                set('shipping_city', '');
+                set('shipping_postal_code', '');
+                set('shipping_country', '');
+                fields?.classList.remove('hidden');
+                return;
+            }
             set('shipping_name', input.dataset.recipient);
             set('shipping_phone', input.dataset.phone);
             set('shipping_address_line', input.dataset.line);
             set('shipping_city', input.dataset.city);
             set('shipping_postal_code', input.dataset.postal);
             set('shipping_country', input.dataset.country);
+            fields?.classList.add('hidden');
         });
     </script>
 </x-layouts.storefront>

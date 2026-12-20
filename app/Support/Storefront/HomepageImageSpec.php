@@ -27,10 +27,10 @@ final class HomepageImageSpec
             ],
             'tiles' => [
                 'uses_images' => true,
-                'desktop' => ['width' => 904, 'height' => 720, 'css' => '451×360', 'viewport' => 'Desktop ≥1024px'],
-                'tablet' => ['width' => 480, 'height' => 720, 'css' => '240×360', 'viewport' => 'Tablet 768–1023px'],
-                'mobile' => ['width' => 732, 'height' => 560, 'css' => '366×280', 'viewport' => 'Mobile <768px'],
-                'composition' => 'Keep faces above the lower third. White titles sit on a dark gradient at the bottom.',
+                'desktop' => ['width' => 904, 'height' => 1206, 'css' => '451×601', 'viewport' => 'Desktop ≥1024px'],
+                'tablet' => ['width' => 480, 'height' => 960, 'css' => '240×480', 'viewport' => 'Tablet 768–1023px'],
+                'mobile' => ['width' => 732, 'height' => 915, 'css' => '366×458', 'viewport' => 'Mobile <768px'],
+                'composition' => 'Portrait framing: keep faces in the upper half. White titles sit on a dark gradient at the bottom.',
             ],
             'editorial' => [
                 'uses_images' => true,

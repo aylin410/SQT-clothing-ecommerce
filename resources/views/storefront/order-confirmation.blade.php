@@ -68,8 +68,8 @@
 
         <div class="mt-8 flex flex-wrap gap-3">
             <x-button href="{{ route('shop') }}">Continue shopping</x-button>
-            @auth
-                @if (Auth::user()->role === \App\Enums\UserRole::Customer)
+            @auth('web')
+                @if (Auth::guard('web')->user()->role === \App\Enums\UserRole::Customer)
                     <x-button href="{{ route('account.orders.show', $order) }}" variant="secondary">View in my orders</x-button>
                 @endif
             @endauth

@@ -1,19 +1,20 @@
 <x-layouts.admin :title="$customer->name">
     <p class="text-sm">
-        <a href="{{ route('admin.customers') }}" class="text-muted underline-offset-4 hover:text-ink hover:underline">Back to customers</a>
+        <a href="{{ route('admin.customers') }}" class="text-muted underline-offset-4 hover:text-ink hover:underline">Back to users</a>
     </p>
 
     <section class="mt-6 border border-line bg-paper p-5 text-sm">
-        <h2 class="text-lg font-medium">Customer</h2>
+        <h2 class="text-lg font-medium">Account</h2>
         <p class="mt-4 font-medium">{{ $customer->name }}</p>
         <p class="mt-1 text-muted">{{ $customer->email }}</p>
         <p class="mt-1 text-muted">Registered {{ $customer->created_at->format('d M Y') }}</p>
+        <p class="mt-4">{{ $orderCount }} {{ \Illuminate\Support\Str::plural('order', $orderCount) }} · ${{ number_format((float) $spent, 2) }} spent on successful, non-cancelled orders</p>
     </section>
 
     <section class="mt-8">
         <h2 class="text-lg font-medium">Saved addresses</h2>
         @if ($customer->addresses->isEmpty())
-            <p class="mt-4 border border-dashed border-line bg-paper px-4 py-8 text-center text-sm text-muted">This customer has not saved a delivery address.</p>
+            <p class="mt-4 border border-dashed border-line bg-paper px-4 py-8 text-center text-sm text-muted">This user has not saved a delivery address.</p>
         @else
             <ul class="mt-4 grid gap-4 md:grid-cols-2">
                 @foreach ($customer->addresses as $address)
@@ -33,7 +34,7 @@
     </section>
 
     <section class="mt-8">
-        <h2 class="text-lg font-medium">Orders</h2>
+        <h2 class="text-lg font-medium">Order history</h2>
         @if ($orders->isEmpty())
             <p class="mt-4 border border-dashed border-line bg-paper px-4 py-8 text-center text-sm text-muted">No orders are linked to this account. Guest checkouts with the same email are not attached automatically.</p>
         @else

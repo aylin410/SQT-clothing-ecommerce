@@ -25,7 +25,7 @@ class InventoryManagementTest extends TestCase
             'stock_quantity' => 2,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->put('/admin/inventory', [
                 'stock' => [$variant->id => 18],
             ])
@@ -39,7 +39,7 @@ class InventoryManagementTest extends TestCase
         $admin = User::factory()->admin()->create();
         $variant = ProductVariant::factory()->create(['stock_quantity' => 2]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->put('/admin/inventory', [
                 'stock' => [$variant->id => -3],
             ])

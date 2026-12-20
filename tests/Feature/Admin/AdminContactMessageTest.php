@@ -23,20 +23,20 @@ class AdminContactMessageTest extends TestCase
             'subject' => 'Already seen',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.messages.index'))
             ->assertOk()
             ->assertSee('Sizing question')
             ->assertSee('Already seen')
             ->assertSee('Messages (1)');
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.messages.index', ['status' => 'unread']))
             ->assertOk()
             ->assertSee('Sizing question')
             ->assertDontSee('Already seen');
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('admin.messages.show', $unread))
             ->assertOk()
             ->assertSee($unread->body)
@@ -44,7 +44,7 @@ class AdminContactMessageTest extends TestCase
 
         $this->assertNotNull($unread->fresh()->read_at);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->patch(route('admin.messages.unread', $unread))
             ->assertRedirect();
 
@@ -58,10 +58,10 @@ class AdminContactMessageTest extends TestCase
 
         $this->actingAs($customer)
             ->get(route('admin.messages.index'))
-            ->assertForbidden();
+            ->assertRedirect(route('admin.login'));
 
         $this->actingAs($customer)
             ->get(route('admin.messages.show', $message))
-            ->assertForbidden();
+            ->assertRedirect(route('admin.login'));
     }
 }

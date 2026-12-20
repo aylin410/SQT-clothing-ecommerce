@@ -23,6 +23,30 @@ class CustomerAccountTest extends TestCase
         $this->get(route('account.addresses.index'))->assertRedirect(route('login'));
     }
 
+    public function test_homepage_shows_login_and_hides_admin_for_guests(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Login')
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertDontSee('href="'.route('admin.dashboard').'"', false)
+            ->assertDontSee('>Admin</a>', false);
+    }
+
+    public function test_customer_navbar_links_to_account_and_orders(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/')
+            ->assertOk()
+            ->assertSee('My Account')
+            ->assertSee('href="'.route('account.dashboard').'"', false)
+            ->assertSee('href="'.route('account.orders.index').'"', false)
+            ->assertSee('Orders')
+            ->assertDontSee('href="'.route('admin.dashboard').'"', false);
+    }
+
     public function test_customer_dashboard_shows_recent_orders_and_default_address(): void
     {
         $user = User::factory()->create(['name' => 'Ada Shopper']);

@@ -32,7 +32,7 @@
 
     <div class="mt-8 flex flex-wrap gap-3 text-sm">
         <x-button href="{{ route('admin.orders') }}" variant="secondary">Orders</x-button>
-        <x-button href="{{ route('admin.customers') }}" variant="secondary">Customers</x-button>
+        <x-button href="{{ route('admin.customers') }}" variant="secondary">Users</x-button>
         <x-button href="{{ route('admin.reports') }}" variant="secondary">Reports</x-button>
         <x-button href="{{ route('admin.inventory') }}" variant="secondary">Inventory</x-button>
         <x-button href="{{ route('admin.settings') }}" variant="secondary">Settings</x-button>

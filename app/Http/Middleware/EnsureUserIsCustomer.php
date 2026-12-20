@@ -11,7 +11,7 @@ class EnsureUserIsCustomer
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
+        $user = $request->user('web');
 
         if ($user === null) {
             return redirect()->guest(route('login'));

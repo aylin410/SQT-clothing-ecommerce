@@ -20,7 +20,7 @@ class AuthController extends Controller
     {
         $credentials = $request->validated();
 
-        if (! Auth::attempt($credentials, false)) {
+        if (! Auth::guard('admin')->attempt($credentials, false)) {
             return back()->withErrors([
                 'email' => 'These credentials do not match an administrator account.',
             ])->onlyInput('email');
@@ -28,10 +28,8 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        if ($request->user()?->isAdmin() !== true) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        if (Auth::guard('admin')->user()?->isAdmin() !== true) {
+            Auth::guard('admin')->logout();
 
             return back()->withErrors([
                 'email' => 'These credentials do not match an administrator account.',
@@ -43,8 +41,7 @@ class AuthController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::logout();
-        $request->session()->invalidate();
+        Auth::guard('admin')->logout();
         $request->session()->regenerateToken();
 
         return redirect()->route('admin.login');

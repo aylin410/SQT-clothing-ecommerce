@@ -21,7 +21,7 @@ class CategoryManagementTest extends TestCase
     {
         $parent = Category::factory()->create(['name' => 'Clothing', 'slug' => 'clothing-test']);
 
-        $this->actingAs($this->admin())
+        $this->actingAs($this->admin(), 'admin')
             ->post('/admin/categories', [
                 'name' => 'Hoodies',
                 'parent_id' => $parent->id,
@@ -35,7 +35,7 @@ class CategoryManagementTest extends TestCase
             'parent_id' => $parent->id,
         ]);
 
-        $this->actingAs($this->admin())
+        $this->actingAs($this->admin(), 'admin')
             ->get('/admin/categories')
             ->assertOk()
             ->assertSee('Clothing')
@@ -46,7 +46,7 @@ class CategoryManagementTest extends TestCase
 
     public function test_admin_can_create_and_list_categories(): void
     {
-        $this->actingAs($this->admin())
+        $this->actingAs($this->admin(), 'admin')
             ->post('/admin/categories', [
                 'name' => 'Knitwear',
                 'description' => 'Sweaters',
@@ -57,14 +57,14 @@ class CategoryManagementTest extends TestCase
 
         $this->assertDatabaseHas('categories', ['slug' => 'knitwear', 'is_active' => 1]);
 
-        $this->actingAs($this->admin())->get('/admin/categories')->assertOk()->assertSee('Knitwear');
+        $this->actingAs($this->admin(), 'admin')->get('/admin/categories')->assertOk()->assertSee('Knitwear');
     }
 
     public function test_duplicate_slug_is_rejected(): void
     {
         Category::factory()->create(['slug' => 'shirts']);
 
-        $this->actingAs($this->admin())
+        $this->actingAs($this->admin(), 'admin')
             ->post('/admin/categories', [
                 'name' => 'Other',
                 'slug' => 'shirts',
@@ -77,7 +77,7 @@ class CategoryManagementTest extends TestCase
     {
         $category = Category::factory()->create();
 
-        $this->actingAs($this->admin())
+        $this->actingAs($this->admin(), 'admin')
             ->put('/admin/categories/'.$category->id, [
                 'name' => $category->name,
                 'slug' => $category->slug,
@@ -93,7 +93,7 @@ class CategoryManagementTest extends TestCase
         $parent = Category::factory()->create();
         $child = Category::factory()->create(['parent_id' => $parent->id]);
 
-        $this->actingAs($this->admin())
+        $this->actingAs($this->admin(), 'admin')
             ->put('/admin/categories/'.$parent->id, [
                 'name' => $parent->name,
                 'slug' => $parent->slug,
@@ -109,7 +109,7 @@ class CategoryManagementTest extends TestCase
         $category = Category::factory()->create();
         Product::factory()->create(['category_id' => $category->id]);
 
-        $this->actingAs($this->admin())
+        $this->actingAs($this->admin(), 'admin')
             ->delete('/admin/categories/'.$category->id)
             ->assertSessionHasErrors('delete');
 
@@ -120,7 +120,7 @@ class CategoryManagementTest extends TestCase
     {
         $category = Category::factory()->create(['is_active' => true]);
 
-        $this->actingAs($this->admin())
+        $this->actingAs($this->admin(), 'admin')
             ->put('/admin/categories/'.$category->id, [
                 'name' => $category->name,
                 'slug' => $category->slug,
@@ -135,7 +135,7 @@ class CategoryManagementTest extends TestCase
     {
         $category = Category::factory()->create();
 
-        $this->actingAs($this->admin())
+        $this->actingAs($this->admin(), 'admin')
             ->delete('/admin/categories/'.$category->id)
             ->assertRedirect(route('admin.categories.index'));
 

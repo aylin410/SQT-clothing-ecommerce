@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Support\Catalog\RelatedProductFinder;
 use App\Support\Catalog\StorefrontProductPresenter;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -56,14 +57,7 @@ class ProductController extends Controller
             fn ($variant): bool => $variant->color?->name === $selectedColor && $variant->size?->name === $selectedSize,
         );
 
-        $related = Product::query()
-            ->active()
-            ->with(['category', 'images'])
-            ->where('id', '!=', $product->id)
-            ->where('category_id', $product->category_id)
-            ->latest()
-            ->limit(4)
-            ->get();
+        $related = (new RelatedProductFinder)->for($product);
 
         return view('storefront.product', [
             'product' => $product,

@@ -4,6 +4,7 @@ namespace App\Services\Checkout;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\ShipmentStatus;
 use App\Enums\SimulatedPaymentMethod;
 use App\Enums\UserRole;
 use App\Exceptions\CheckoutException;
@@ -41,11 +42,7 @@ class PlaceOrderService
      */
     public function place(Request $request, array $payload): Order
     {
-        $user = $request->user();
-
-        if ($user !== null && $user->role !== UserRole::Customer) {
-            abort(403, 'Customer access required.');
-        }
+        $user = $request->user('web');
 
         $sessionKey = $payload['placement_key'];
         $existing = Order::query()->where('placement_key', $sessionKey)->first();
@@ -114,6 +111,7 @@ class PlaceOrderService
                     'placement_key' => $sessionKey,
                     'status' => OrderStatus::Paid,
                     'payment_status' => PaymentStatus::Paid,
+                    'shipment_status' => ShipmentStatus::AwaitingShipment,
                     'currency' => $quote->currency,
                     'subtotal' => $quote->subtotal,
                     'shipping_cost' => $quote->shippingCost,
@@ -189,11 +187,10 @@ class PlaceOrderService
 
     public function canViewConfirmation(Request $request, Order $order): bool
     {
-        $user = $request->user();
+        $user = $request->user('web');
 
-        if ($user !== null) {
-            return $user->role === UserRole::Customer
-                && $order->user_id !== null
+        if ($user !== null && $user->role === UserRole::Customer) {
+            return $order->user_id !== null
                 && (int) $order->user_id === (int) $user->id;
         }
 
@@ -204,7 +201,7 @@ class PlaceOrderService
 
     private function assertSessionMayReuse(Request $request, Order $order): void
     {
-        $user = $request->user();
+        $user = $request->user('web');
 
         if (
             $user !== null

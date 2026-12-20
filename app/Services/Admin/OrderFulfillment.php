@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\ShipmentStatus;
 use App\Exceptions\CheckoutException;
 use App\Models\Order;
 use App\Models\ProductVariant;
@@ -42,6 +43,7 @@ class OrderFulfillment
                 if ($locked->payment_status === PaymentStatus::Paid) {
                     $locked->payment_status = PaymentStatus::Refunded;
                 }
+                $locked->shipment_status = null;
             }
 
             if ($next === OrderStatus::Paid && $locked->payment_status === PaymentStatus::Unpaid) {
@@ -49,6 +51,11 @@ class OrderFulfillment
             }
 
             $locked->status = $next;
+
+            if ($next === OrderStatus::Fulfilled && $locked->shipment_status !== ShipmentStatus::Delivered) {
+                $locked->shipment_status = ShipmentStatus::Delivered;
+            }
+
             $locked->save();
 
             return $locked;

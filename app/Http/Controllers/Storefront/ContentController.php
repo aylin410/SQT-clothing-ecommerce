@@ -61,4 +61,11 @@ class ContentController extends Controller
             'settings' => StoreSetting::current(),
         ]);
     }
+
+    public function privacy(): View
+    {
+        return view('storefront.content.privacy', [
+            'settings' => StoreSetting::current(),
+        ]);
+    }
 }

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Cart\SessionCart;
 use App\Services\Checkout\CheckoutService;
 use App\Services\Checkout\ShippingCalculator;
+use App\Services\Checkout\TaxCalculator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -101,9 +102,10 @@ class CheckoutPageTest extends TestCase
             ->assertSee('VEL-TEE-BLK-M')
             ->assertSee('$80.00')
             ->assertSee('$'.number_format(ShippingCalculator::FLAT_RATE, 2))
-            ->assertSee('$'.number_format(80 + ShippingCalculator::FLAT_RATE, 2))
-            ->assertSee('Simulated payment')
-            ->assertSee('No real card is charged')
+            ->assertSee('$'.number_format($this->checkoutTotal(80), 2))
+            ->assertSee('Tax')
+            ->assertDontSee('Payment outcome')
+            ->assertDontSee('Demo decline')
             ->assertSee('Place order')
             ->assertDontSee('continue as a guest', false)
             ->assertDontSee('coming in Task 04');
@@ -138,23 +140,55 @@ class CheckoutPageTest extends TestCase
             ->assertSee('Ada Home')
             ->assertSee('10 Demo Street')
             ->assertSee('Ada Office')
-            ->assertSee('Enter a new address');
+            ->assertSee('Enter a new address')
+            ->assertSee('data-new-address-fields', false)
+            ->assertSee('data-manual', false);
     }
 
-    public function test_admin_cannot_open_storefront_checkout(): void
+    public function test_admin_opens_storefront_checkout_as_guest(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->admin()->create([
+            'name' => 'VELORA Administrator',
+            'email' => 'admin@velora.local',
+        ]);
         $variant = $this->makeVariant();
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->post(route('cart.items.store'), [
                 'product_variant_id' => $variant->id,
                 'quantity' => 1,
             ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->get(route('checkout'))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee('continue as a guest')
+            ->assertDontSee('Customer access required')
+            ->assertDontSee('VELORA Administrator')
+            ->assertDontSee('admin@velora.local')
+            ->assertDontSee('Use a saved address');
+    }
+
+    public function test_admin_web_session_does_not_prefill_checkout(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'name' => 'VELORA Administrator',
+            'email' => 'admin@velora.local',
+        ]);
+        $variant = $this->makeVariant();
+
+        $this->actingAs($admin, 'web')
+            ->post(route('cart.items.store'), [
+                'product_variant_id' => $variant->id,
+                'quantity' => 1,
+            ]);
+
+        $this->actingAs($admin, 'web')
+            ->get(route('checkout'))
+            ->assertOk()
+            ->assertSee('continue as a guest')
+            ->assertDontSee('VELORA Administrator')
+            ->assertDontSee('admin@velora.local');
     }
 
     public function test_empty_cart_redirects_authenticated_customer_from_checkout_to_cart(): void
@@ -180,7 +214,7 @@ class CheckoutPageTest extends TestCase
             ->assertOk()
             ->assertSee('$32.50')
             ->assertSee('$65.00')
-            ->assertSee('$'.number_format(65 + ShippingCalculator::FLAT_RATE, 2))
+            ->assertSee('$'.number_format($this->checkoutTotal(65), 2))
             ->assertDontSee('$80.00');
     }
 
@@ -248,7 +282,7 @@ class CheckoutPageTest extends TestCase
         $this->get(route('checkout'))->assertOk();
         $this->from(route('checkout'))->post(route('checkout.store'), [])
             ->assertRedirect(route('checkout'))
-            ->assertSessionHasErrors(['customer_name', 'customer_email', 'payment_method']);
+            ->assertSessionHasErrors(['customer_name', 'customer_email']);
 
         $this->assertDatabaseCount('orders', 0);
         $this->assertDatabaseCount('order_items', 0);
@@ -268,6 +302,13 @@ class CheckoutPageTest extends TestCase
         $this->assertNull($guestEmailOwner);
         $this->assertSame($existing->id, $customerOwner);
         $this->assertNull($adminOwner);
+    }
+
+    private function checkoutTotal(float $subtotal): float
+    {
+        return $subtotal
+            + ShippingCalculator::FLAT_RATE
+            + app(TaxCalculator::class)->forSubtotal($subtotal);
     }
 
     private function makeVariant(int $stock = 5, ?float $priceOverride = null): ProductVariant

@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
+use App\Http\Controllers\Admin\ShipmentController as AdminShipmentController;
+use App\Http\Controllers\Admin\StoreContentController;
 use App\Http\Controllers\Storefront\AccountAddressController;
 use App\Http\Controllers\Storefront\AccountController;
 use App\Http\Controllers\Storefront\AccountOrderController;
@@ -34,6 +36,7 @@ Route::get('/categories/{slug}', [CategoryController::class, 'show'])->name('cat
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart');
 Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
+Route::post('/cart/items/buy', [CartController::class, 'buy'])->name('cart.items.buy');
 Route::patch('/cart/items/{variant}', [CartController::class, 'update'])->name('cart.items.update');
 Route::delete('/cart/items/{variant}', [CartController::class, 'destroy'])->name('cart.items.destroy');
 
@@ -74,6 +77,7 @@ Route::get('/contact', [ContentController::class, 'contact'])->name('contact');
 Route::post('/contact', [ContentController::class, 'storeContact'])->middleware('throttle:10,1')->name('contact.store');
 Route::get('/faq', [ContentController::class, 'faq'])->name('faq');
 Route::get('/shipping-returns', [ContentController::class, 'shipping'])->name('shipping');
+Route::get('/privacy', [ContentController::class, 'privacy'])->name('privacy');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
@@ -110,13 +114,20 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers');
         Route::get('/customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
 
+        Route::get('/shipments', [AdminShipmentController::class, 'index'])->name('shipments.index');
+        Route::get('/shipments/{order:reference}', [AdminShipmentController::class, 'show'])->name('shipments.show');
+        Route::patch('/shipments/{order:reference}', [AdminShipmentController::class, 'update'])->name('shipments.update');
+
         Route::get('/messages', [AdminContactMessageController::class, 'index'])->name('messages.index');
         Route::get('/messages/{message}', [AdminContactMessageController::class, 'show'])->name('messages.show');
+        Route::post('/messages/{message}/replies', [AdminContactMessageController::class, 'reply'])->name('messages.reply');
         Route::patch('/messages/{message}/read', [AdminContactMessageController::class, 'markRead'])->name('messages.read');
         Route::patch('/messages/{message}/unread', [AdminContactMessageController::class, 'markUnread'])->name('messages.unread');
 
         Route::get('/reports', AdminReportController::class)->name('reports');
         Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings');
         Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+        Route::get('/content', [StoreContentController::class, 'edit'])->name('content.edit');
+        Route::put('/content', [StoreContentController::class, 'update'])->name('content.update');
     });
 });

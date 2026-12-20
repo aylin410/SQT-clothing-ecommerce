@@ -4,9 +4,19 @@
             <div>
                 @php
                     $primary = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
+                    $onWishlist = in_array($product->id, $wishlistProductIds ?? [], true);
                 @endphp
+                <div class="relative">
+                    @if ($primary)
+                        <img data-gallery-frame src="{{ $primary->url() }}" alt="{{ $product->name }}" class="aspect-[4/5] w-full border border-line object-cover sm:aspect-[3/4]">
+                    @else
+                        <div class="aspect-[3/4] border border-line bg-canvas" aria-hidden="true"></div>
+                    @endif
+                    <div class="absolute right-2 top-2 z-10">
+                        <x-wishlist-toggle :product-id="$product->id" :product-slug="$product->slug" :wished="$onWishlist" />
+                    </div>
+                </div>
                 @if ($primary)
-                    <img data-gallery-frame src="{{ $primary->url() }}" alt="{{ $product->name }}" class="aspect-[4/5] w-full border border-line object-cover sm:aspect-[3/4]">
                     <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
                         @foreach ($product->images as $image)
                             <button type="button" data-gallery-image="{{ $image->url() }}" class="h-16 w-16 shrink-0 overflow-hidden border border-line">
@@ -14,8 +24,6 @@
                             </button>
                         @endforeach
                     </div>
-                @else
-                    <div class="aspect-[3/4] border border-line bg-canvas" aria-hidden="true"></div>
                 @endif
             </div>
             <div>
@@ -58,58 +66,32 @@
                     </fieldset>
                 </form>
 
-                @php
-                    $onWishlist = in_array($product->id, $wishlistProductIds ?? [], true);
-                @endphp
                 @if ($selectedVariant === null)
                     <p class="mt-6 text-sm text-muted">This combination is not available.</p>
-                    <div class="mt-8 flex flex-wrap gap-3">
-                        <x-wishlist-toggle :product-id="$product->id" :product-slug="$product->slug" :wished="$onWishlist" class="border border-line px-5 py-2.5 text-sm">
-                            <span class="ml-2">{{ $onWishlist ? 'Saved to wishlist' : 'Save to wishlist' }}</span>
-                        </x-wishlist-toggle>
-                    </div>
                 @elseif (! $selectedVariant->isInStock())
                     <p class="mt-6 text-sm font-medium text-red-800" role="status">Out of Stock</p>
-                    <div class="mt-8 flex flex-wrap gap-3">
-                        <x-wishlist-toggle :product-id="$product->id" :product-slug="$product->slug" :wished="$onWishlist" class="border border-line px-5 py-2.5 text-sm">
-                            <span class="ml-2">{{ $onWishlist ? 'Saved to wishlist' : 'Save to wishlist' }}</span>
-                        </x-wishlist-toggle>
-                    </div>
                 @else
-                    <p class="mt-6 text-sm text-muted" role="status">{{ $selectedVariant->stock_quantity }} in stock · {{ $selectedVariant->sku }}</p>
+                    <p class="mt-6 text-sm text-muted" role="status">{{ $selectedVariant->stock_quantity }} in stock</p>
                     <form id="add-to-cart" method="POST" action="{{ route('cart.items.store') }}" class="mt-8 space-y-4">
                         @csrf
                         <input type="hidden" name="product_variant_id" value="{{ $selectedVariant->id }}">
-                        <label class="block text-sm font-medium">
-                            Quantity
-                            <input
-                                type="number"
-                                name="quantity"
-                                value="{{ old('quantity', 1) }}"
-                                min="1"
-                                max="{{ $selectedVariant->stock_quantity }}"
-                                class="mt-2 block w-24 border border-line bg-paper px-3 py-2 text-sm"
-                            >
-                        </label>
+                        <input type="hidden" name="quantity" value="1">
                         @error('product_variant_id')
-                            <p class="text-sm text-red-800" role="alert">{{ $message }}</p>
-                        @enderror
-                        @error('quantity')
                             <p class="text-sm text-red-800" role="alert">{{ $message }}</p>
                         @enderror
                     </form>
                     <div class="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t border-line bg-paper px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:static sm:mt-4 sm:flex-row sm:flex-wrap sm:border-0 sm:bg-transparent sm:p-0">
                         <x-button type="submit" form="add-to-cart" class="w-full sm:w-auto">Add to cart</x-button>
-                        <x-wishlist-toggle :product-id="$product->id" :product-slug="$product->slug" :wished="$onWishlist" class="w-full border border-line px-5 py-2.5 text-sm sm:w-auto">
-                            <span class="ml-2">{{ $onWishlist ? 'Saved to wishlist' : 'Save to wishlist' }}</span>
-                        </x-wishlist-toggle>
+                        <x-button type="submit" form="add-to-cart" formaction="{{ route('cart.items.buy') }}" variant="secondary" class="w-full sm:w-auto">Buy now</x-button>
                     </div>
                 @endif
             </div>
         </div>
-        <section class="mt-16">
-            <h2 class="text-xl font-medium">More from this category</h2>
-            <x-product-grid class="mt-6 lg:grid-cols-4" :products="$related" empty="No other products in this category yet." />
-        </section>
+        @if (count($related) > 0)
+            <section class="mt-16">
+                <h2 class="text-xl font-medium">Related products</h2>
+                <x-product-grid class="mt-6 lg:grid-cols-4" :products="$related" />
+            </section>
+        @endif
     </div>
 </x-layouts.storefront>

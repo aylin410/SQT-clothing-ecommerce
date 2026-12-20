@@ -18,11 +18,11 @@ class HomepageSectionTest extends TestCase
     {
         $this->seed(HomepageSectionSeeder::class);
 
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->admin()->create(), 'admin')
             ->get('/admin/homepage')
             ->assertOk()
             ->assertSee('2880 × 1120 px', false)
-            ->assertSee('480 × 720 px', false)
+            ->assertSee('480 × 960 px', false)
             ->assertSee('Desktop image', false)
             ->assertSee('Tablet image', false)
             ->assertSee('Mobile image', false);
@@ -35,7 +35,7 @@ class HomepageSectionTest extends TestCase
 
         $hero = HomepageSection::query()->where('key', 'hero')->firstOrFail();
 
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->admin()->create(), 'admin')
             ->put('/admin/homepage/'.$hero->id, [
                 'title' => $hero->title,
                 'is_active' => '1',

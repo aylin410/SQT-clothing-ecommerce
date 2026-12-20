@@ -22,23 +22,33 @@ class CartController extends Controller
 
     public function store(StoreCartItemRequest $request, SessionCart $cart): RedirectResponse
     {
+        $added = $this->addToCart($request, $cart);
+
+        if ($added instanceof RedirectResponse) {
+            return $added;
+        }
+
+        return back()->with('status', 'Added to cart.');
+    }
+
+    public function buy(StoreCartItemRequest $request, SessionCart $cart): RedirectResponse
+    {
         $variant = ProductVariant::query()->with('product')->findOrFail(
             $request->integer('product_variant_id'),
         );
         $quantity = $request->integer('quantity');
-        $inCart = $cart->quantityFor($variant->id);
-        $desired = $inCart + $quantity;
 
-        if ($desired > $variant->stock_quantity) {
+        if ($quantity > $variant->stock_quantity) {
             return back()->with(
                 'error',
-                $this->stockError($variant->stock_quantity, $inCart),
+                $this->stockError($variant->stock_quantity, 0),
             );
         }
 
+        $cart->clear();
         $cart->add($variant, $quantity);
 
-        return back()->with('status', 'Added to cart.');
+        return redirect()->route('checkout');
     }
 
     public function update(UpdateCartItemRequest $request, ProductVariant $variant, SessionCart $cart): RedirectResponse
@@ -66,6 +76,27 @@ class CartController extends Controller
         $cart->remove($variant->id);
 
         return redirect()->route('cart')->with('status', 'Item removed.');
+    }
+
+    private function addToCart(StoreCartItemRequest $request, SessionCart $cart): ?RedirectResponse
+    {
+        $variant = ProductVariant::query()->with('product')->findOrFail(
+            $request->integer('product_variant_id'),
+        );
+        $quantity = $request->integer('quantity');
+        $inCart = $cart->quantityFor($variant->id);
+        $desired = $inCart + $quantity;
+
+        if ($desired > $variant->stock_quantity) {
+            return back()->with(
+                'error',
+                $this->stockError($variant->stock_quantity, $inCart),
+            );
+        }
+
+        $cart->add($variant, $quantity);
+
+        return null;
     }
 
     private function stockError(int $stockQuantity, int $inCart): string

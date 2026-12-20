@@ -25,9 +25,9 @@
 
     <section class="mx-auto grid max-w-[1400px] gap-3 px-3 py-3 md:grid-cols-3">
         @forelse ($tiles as $tile)
-            <a href="{{ $tile->link_url ?: route('shop') }}" class="group relative block min-h-[280px] overflow-hidden bg-[#ddd9d4] sm:min-h-[360px]">
+            <a href="{{ $tile->link_url ?: route('shop') }}" class="group relative block aspect-[4/5] w-full overflow-hidden bg-[#ddd9d4] md:aspect-[3/4]">
                 @if ($tile->hasImage())
-                    <x-storefront.responsive-image :section="$tile" :alt="$tile->title" class="transition-transform duration-300 group-hover:scale-[1.02]" />
+                    <x-storefront.responsive-image :section="$tile" :alt="$tile->title" class="object-top transition-transform duration-300 group-hover:scale-[1.02]" />
                 @else
                     <div class="absolute inset-0" style="background-color: {{ $swatches[$loop->index % count($swatches)] }}"></div>
                 @endif

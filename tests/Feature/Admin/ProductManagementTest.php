@@ -37,7 +37,7 @@ class ProductManagementTest extends TestCase
         Storage::fake('public');
         [$admin, $category, $size, $color] = $this->catalog();
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->post('/admin/products', [
                 'name' => 'Classic T-Shirt',
                 'description' => 'Cotton jersey.',
@@ -68,7 +68,7 @@ class ProductManagementTest extends TestCase
     {
         [$admin, $category, $size, $color] = $this->catalog();
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->post('/admin/products', [
                 'description' => 'Missing name',
                 'category_id' => $category->id,
@@ -86,7 +86,7 @@ class ProductManagementTest extends TestCase
     {
         [$admin, $category, $size, $color] = $this->catalog();
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->post('/admin/products', [
                 'name' => 'Tee',
                 'description' => 'Cotton',
@@ -106,7 +106,7 @@ class ProductManagementTest extends TestCase
     {
         [$admin, $category, $size, $color] = $this->catalog();
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->post('/admin/products', [
                 'name' => 'Tee',
                 'description' => 'Cotton',
@@ -145,7 +145,7 @@ class ProductManagementTest extends TestCase
         $size2 = Size::factory()->create(['name' => 'S']);
         $color2 = Color::factory()->create(['name' => 'White']);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->post('/admin/products', [
                 'name' => 'Second',
                 'description' => 'Cotton',
@@ -174,7 +174,7 @@ class ProductManagementTest extends TestCase
             'stock_quantity' => 4,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->put('/admin/products/keep-me', [
                 'name' => $product->name,
                 'slug' => 'keep-me',
@@ -214,7 +214,7 @@ class ProductManagementTest extends TestCase
             'is_primary' => true,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($admin, 'admin')
             ->put('/admin/products/photo-tee', [
                 'name' => $product->name,
                 'slug' => 'photo-tee',
@@ -235,5 +235,21 @@ class ProductManagementTest extends TestCase
 
         $this->assertDatabaseMissing('product_images', ['id' => $image->id]);
         Storage::disk('public')->assertMissing('products/'.$product->id.'/old.jpg');
+    }
+
+    public function test_products_index_links_to_existing_create_form(): void
+    {
+        [$admin] = $this->catalog();
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.products.index'))
+            ->assertOk()
+            ->assertSee('Add product')
+            ->assertSee(route('admin.products.create'), false);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.products.create'))
+            ->assertOk()
+            ->assertSee('Add product');
     }
 }
